@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "4.6",
+ "version": "4.7",
  "date": "2026-12-09",
  "minSetup": "4.0",
- "notes": "Smart boards: the hub now fills the screen and draws at full 4K sharpness on Android boards (Promethean); Settings > Display has a Screen resolution choice.",
+ "notes": "Learner hubs: each lesson now has just two parts, Notes and Practice.",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "0e92d3aadb4b8938992808ef6e473ee62d2045b19630909cccb77e75d5a24c54",
-   "size": 45666342
+   "sha256": "1880122b730e6f85605176e7ec01a1a4ac07a5a497025dafdd58711b757cb57d",
+   "size": 45668092
   },
   {
    "name": "picker.html",
