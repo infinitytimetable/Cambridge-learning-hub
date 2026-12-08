@@ -40,6 +40,7 @@ build_one(){
     echo '<meta charset="utf-8">'
     echo "<title>$TITLE</title>"
     echo '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+    echo '<script>'; cat screen.js; echo '</script>'
     echo '<meta name="claude:viewport-fit-sides" content="cover">'
     if [ "$MODE" != master ]; then K=$MODE; C='#0a6c74'; [ "$MODE" = alevel ] && C='#5b3f9e'
       echo "<link rel=\"manifest\" href=\"manifest.webmanifest\"><meta name=\"theme-color\" content=\"$C\"><link rel=\"icon\" href=\"../icons/$K-192.png\"><link rel=\"apple-touch-icon\" href=\"../icons/$K-180.png\"><meta name=\"mobile-web-app-capable\" content=\"yes\"><meta name=\"apple-mobile-web-app-capable\" content=\"yes\">"

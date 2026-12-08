@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "4.5",
- "date": "2026-11-25",
+ "version": "4.6",
+ "date": "2026-12-09",
  "minSetup": "4.0",
- "notes": "Install app button: one tap shows the right way to install on Android (app download), iPhone/iPad, Windows and Chrome/Edge, including copying the Android app to boards without Wi-Fi.",
+ "notes": "Smart boards: the hub now fills the screen and draws at full 4K sharpness on Android boards (Promethean); Settings > Display has a Screen resolution choice.",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "4f69fac0b20e8c4073ef36a677b1fb40fef9e143fd78ac18227dccb4c004e9cc",
-   "size": 45663640
+   "sha256": "0e92d3aadb4b8938992808ef6e473ee62d2045b19630909cccb77e75d5a24c54",
+   "size": 45666342
   },
   {
    "name": "picker.html",

@@ -883,7 +883,7 @@ new MutationObserver(()=>fixLinks(app)).observe(app,{childList:true,subtree:true
 const FONTS=[["default","Deck (Caladea and Carlito)"],["atkinson","Atkinson Hyperlegible"],["lexend","Lexend (easy reading)"],["nunito","Nunito"],["opensans","Open Sans"],["verdana","Verdana"],["arial","Arial"],["georgia","Georgia"],["merriweather","Merriweather"]];
 const PRESETS=[["Normal",1],["Large",1.25],["Board",1.6],["Extra large",1.9],["Maximum",2.2]];
 let DSP={fs:1.25,font:"default",fonts:{},accent:"",lh:"normal",width:"standard",board:0};
-try{const r=localStorage.getItem("hubdisplay");if(r)DSP=Object.assign(DSP,JSON.parse(r))}catch(e){}
+try{const r=localStorage.getItem("hubdisplay");if(r)DSP=Object.assign(DSP,JSON.parse(r));else if(window.LOTS_SCREEN&&LOTS_SCREEN.board)Object.assign(DSP,{board:1,fs:1.4,width:"wide"})}catch(e){}
 function applyDsp(){
   const d=document.documentElement;d.style.setProperty("--fs",String(DSP.fs));
   if(!DSP.fonts)DSP.fonts={};d.setAttribute("data-font",DSP.fonts[subKey]||DSP.font);

@@ -1,6 +1,32 @@
 <meta charset="utf-8">
 <title>LOTS Cambridge Learning Hub | Master Hub</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3b36"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="../icons/teacher-192.png"><link rel="apple-touch-icon" href="../icons/teacher-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script>if((location.protocol==="https:"||location.hostname==="localhost")&&"serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* Smart boards (Android, large touch screens): lay the page out at a sensible width and let Chromium draw it at the screen's full resolution (crisp on 4K).
+   Choice kept in localStorage "lots-vw": "auto" (default), "device", or a width in pixels. */
+(function(){
+  var ua=navigator.userAgent||"",d=window.devicePixelRatio||1;
+  var cw=Math.max(screen.width,screen.height),ch=Math.min(screen.width,screen.height);   /* CSS pixels */
+  var pw=Math.round(cw*d),ph=Math.round(ch*d);                                            /* physical pixels */
+  var touch=(navigator.maxTouchPoints||0)>0||("ontouchstart" in window);
+  var android=/Android/i.test(ua)||(/Linux/i.test(ua)&&touch&&!/Windows|Macintosh|CrOS/i.test(ua));
+  var board=android&&touch&&cw>=1200&&pw>=1900;
+  var pick="auto";try{pick=localStorage.getItem("lots-vw")||"auto"}catch(e){}
+  var W=0;
+  if(pick==="device")W=0;
+  else if(pick!=="auto"&&+pick>0)W=+pick;
+  else if(board)W=pw>=3000?Math.round(pw/2):pw;            /* 4K: 1920-wide layout drawn at 2x; 1080p: 1920 at 1x */
+  if(W){
+    var sw=(window.innerWidth>window.innerHeight)===(screen.width>screen.height)?screen.width:screen.height;
+    var s=Math.round(sw/W*1000)/1000;
+    var m=document.querySelector('meta[name="viewport"]');
+    if(!m){m=document.createElement("meta");m.name="viewport";document.head.appendChild(m)}
+    m.setAttribute("content","width="+W+",initial-scale="+s+",minimum-scale="+(s/2)+",maximum-scale="+(s*3)+",viewport-fit=cover");
+  }
+  window.LOTS_SCREEN={board:board,pick:pick,width:W,cssW:cw,cssH:ch,physW:pw,physH:ph,dpr:d};
+  if(board)document.documentElement.classList.add("is-board");
+})();
+</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&family=Carlito:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@400;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800&family=Merriweather:wght@400;700&family=Open+Sans:wght@400;600;700&display=swap">
 <style>
@@ -34303,7 +34329,7 @@ new MutationObserver(()=>fixLinks(app)).observe(app,{childList:true,subtree:true
 const FONTS=[["default","Deck (Caladea and Carlito)"],["atkinson","Atkinson Hyperlegible"],["lexend","Lexend (easy reading)"],["nunito","Nunito"],["opensans","Open Sans"],["verdana","Verdana"],["arial","Arial"],["georgia","Georgia"],["merriweather","Merriweather"]];
 const PRESETS=[["Normal",1],["Large",1.25],["Board",1.6],["Extra large",1.9],["Maximum",2.2]];
 let DSP={fs:1.25,font:"default",fonts:{},accent:"",lh:"normal",width:"standard",board:0};
-try{const r=localStorage.getItem("hubdisplay");if(r)DSP=Object.assign(DSP,JSON.parse(r))}catch(e){}
+try{const r=localStorage.getItem("hubdisplay");if(r)DSP=Object.assign(DSP,JSON.parse(r));else if(window.LOTS_SCREEN&&LOTS_SCREEN.board)Object.assign(DSP,{board:1,fs:1.4,width:"wide"})}catch(e){}
 function applyDsp(){
   const d=document.documentElement;d.style.setProperty("--fs",String(DSP.fs));
   if(!DSP.fonts)DSP.fonts={};d.setAttribute("data-font",DSP.fonts[subKey]||DSP.font);
@@ -34930,6 +34956,7 @@ ${dsp?`<h3>Text size</h3><div class="row" style="gap:8px;flex-wrap:wrap">${PRESE
 <h3>Font for ${esc((window.hubSub&&hubSub().title)||"this subject")}</h3><p class="meta" style="margin:0 0 6px">Each subject remembers its own font.</p><div class="row" style="gap:8px;flex-wrap:wrap">${FONTS.map(f=>`<button class="chip" type="button" data-font="${f[0]}" aria-pressed="${((dsp.fonts&&dsp.fonts[hubKey()])||dsp.font)===f[0]}">${f[1]}</button>`).join("")}<button class="btn" type="button" id="sfontall">Use for every subject</button></div>
 <h3>Accent colour</h3><div class="row" style="gap:8px;flex-wrap:wrap">${[["","Subject default"],["#0A6C74","Teal"],["#1F5FBF","Blue"],["#2E7D32","Green"],["#7B3FA0","Purple"],["#C2570C","Orange"],["#B3261E","Red"]].map(c=>`<button class="chip" type="button" data-acc="${c[0]}" aria-pressed="${(dsp.accent||"")===c[0]}">${c[1]}</button>`).join("")}</div>
 <h3>Clock and date (top left)</h3><div class="row" style="gap:12px;flex-wrap:wrap"><label class="set-chk"><input type="checkbox" id="sclk" ${SET.ui.clock?"checked":""}> Show clock and date</label><label class="set-chk"><input type="checkbox" id="sh24" ${SET.ui.h24?"checked":""}> 24-hour clock</label></div>
+<h3>Screen resolution (smart boards)</h3><p class="meta" style="margin:0 0 6px">${(()=>{const S=window.LOTS_SCREEN||{};return `This screen: ${S.physW||"?"} × ${S.physH||"?"} pixels${S.board?" (smart board detected)":""}. Page laid out ${S.width?S.width+" pixels wide":"at the device's own width"}.`})()} Pick a wider layout if the page does not fit; pick a narrower one if text is too small.</p><div class="row" style="gap:8px;flex-wrap:wrap">${[["auto","Automatic"],["device","Device default"],["1280","1280"],["1600","1600"],["1920","1920 (Full HD)"],["2560","2560"],["3840","3840 (4K, very small)"]].map(v=>`<button class="chip" type="button" data-vw="${v[0]}" aria-pressed="${((()=>{try{return localStorage.getItem("lots-vw")||"auto"}catch(e){return "auto"}})())===v[0]}">${v[1]}</button>`).join("")}</div>
 <h3>Layout</h3><div class="row" style="gap:8px;flex-wrap:wrap">${[["tight","Tight lines"],["normal","Normal lines"],["relaxed","Relaxed lines"]].map(f=>`<button class="chip" type="button" data-lh="${f[0]}" aria-pressed="${dsp.lh===f[0]}">${f[1]}</button>`).join("")}${[["standard","Standard width"],["wide","Full width"]].map(f=>`<button class="chip" type="button" data-width="${f[0]}" aria-pressed="${dsp.width===f[0]}">${f[1]}</button>`).join("")}</div>
 <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" type="button" id="stheme">Switch light / dark</button><button class="btn" type="button" id="sboard">${dsp.board?"Turn off smartboard preset":"Use smartboard preset"}</button><label class="set-chk"><input type="checkbox" id="scon" ${document.documentElement.getAttribute("data-contrast")==="high"?"checked":""}> High contrast</label></div>`:`<p class="meta">Display options are not available.</p>`}</section>
 
@@ -35046,6 +35073,7 @@ function wire(){
     $("#sh24",OV).onchange=e=>{SET.ui.h24=e.target.checked;persist();window.HUBCLOCK&&HUBCLOCK()};
     $$("[data-lh]",OV).forEach(b=>b.onclick=()=>d({lh:b.dataset.lh}));
     $$("[data-width]",OV).forEach(b=>b.onclick=()=>d({width:b.dataset.width}));
+    $$("[data-vw]",OV).forEach(b=>b.onclick=()=>{try{localStorage.setItem("lots-vw",b.dataset.vw)}catch(e){}location.reload()});
     $("#sboard",OV).onclick=()=>DSP.board?d({board:0,fs:1.25,width:"standard"}):d({board:1,fs:1.6,width:"wide"});
     $("#stheme",OV).onclick=()=>{const t=$("#theme");if(t)t.click()};
     $("#scon",OV).onchange=e=>{document.documentElement.setAttribute("data-contrast",e.target.checked?"high":"");try{localStorage.setItem("hubcontrast",e.target.checked?"high":"")}catch(x){}};
