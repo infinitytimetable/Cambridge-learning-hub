@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "4.7",
- "date": "2026-12-09",
+ "version": "4.7.1",
+ "date": "2026-12-14",
  "minSetup": "4.0",
- "notes": "Learner hubs: each lesson now has just two parts, Notes and Practice.",
+ "notes": "Curriculum overviews: the table starts on the first page, and long weeks continue onto the next page instead of leaving gaps.",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "1880122b730e6f85605176e7ec01a1a4ac07a5a497025dafdd58711b757cb57d",
-   "size": 45668092
+   "sha256": "eb0b52ffbb63d840170dd805b17f45edfb19e476770051041d57d31fb61e2f55",
+   "size": 45668449
   },
   {
    "name": "picker.html",

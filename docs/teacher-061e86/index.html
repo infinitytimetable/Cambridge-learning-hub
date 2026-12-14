@@ -25922,11 +25922,14 @@ async function toPdf(model){
       cy+=h;
     };
     const HF=b.headFill||headF();
-    if(hdr){ensure(rowH(hdr)+rowH(mk(b.rows[0]||[""]))*(b.rows.length?1:0));draw(hdr,HF,true)}
+    if(hdr){ensure(rowH(hdr)+(b.rows.length?(b.splitRows?Math.min(rowH(mk(b.rows[0])),3*lh+2*pad):rowH(mk(b.rows[0]))):0));draw(hdr,HF,true)}
     b.rows.forEach((r,ri)=>{
-      const ls=mk(r),h=rowH(ls);
-      if(h>room()){newPage();if(hdr)draw(hdr,HF,true)}
-      draw(ls,tones[ri]||b.rowFill||(b.zebra&&(ri+(b.zebraOdd?1:0))%2?(b.zebraFill||ZEBRA):null));
+      let ls=mk(r);const fill=tones[ri]||b.rowFill||(b.zebra&&(ri+(b.zebraOdd?1:0))%2?(b.zebraFill||ZEBRA):null);
+      /* splitRows: a tall row continues on the next page instead of jumping whole to it */
+      while(b.splitRows&&rowH(ls)>room()){const fit=Math.floor((room()-2*pad+2)/lh);if(fit<3)break;
+        draw(ls.map(c=>c.slice(0,fit)),fill);ls=ls.map(c=>c.slice(fit));newPage();if(hdr)draw(hdr,HF,true)}
+      if(rowH(ls)>room()){newPage();if(hdr)draw(hdr,HF,true)}
+      draw(ls,fill);
     });
     cy+=8;
   }
