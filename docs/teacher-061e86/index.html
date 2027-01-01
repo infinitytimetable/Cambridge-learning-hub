@@ -2,7 +2,7 @@
 <title>LOTS Cambridge Learning Hub | Master Hub</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3b36"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="../icons/teacher-192.png"><link rel="apple-touch-icon" href="../icons/teacher-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script>if((location.protocol==="https:"||location.hostname==="localhost")&&"serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>
-window.HUB_VERSION="5.1";
+window.HUB_VERSION="5.2";
 /* Smart boards (Android, large touch screens): lay the page out at a sensible width and let Chromium draw it at the screen's full resolution (crisp on 4K).
    Choice kept in localStorage "lots-vw": "auto" (default), "device", or a width in pixels. */
 (function(){
@@ -29667,57 +29667,67 @@ window.PRACPLAN={html,handle};
 const SIMS={};
 function SIM(id,t,forL,d,run){SIMS[id]={id,t,for:forL,d,run}}
 function simsFor(sub,no){return Object.values(SIMS).filter(s=>(s.for[sub]||[]).includes(String(no)))}
+/* lighten (a>0) or darken (a<0) a #rrggbb colour */
+function SH(h,a){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return"#"+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
 function simMount(host,id){
   const def=SIMS[id];if(!def)return()=>{};
   const D=host.ownerDocument,Wn=D.defaultView||window;
   const el=(t,css,txt)=>{const e=D.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
   host.innerHTML="";
-  const BTN="font:inherit;font-weight:600;padding:8px 14px;border-radius:99px;border:2px solid #0a6c74;cursor:pointer;min-height:38px;";
-  const wrap=el("div","background:#fff;color:#16252b;border:2px solid #0a6c74;border-radius:14px;padding:12px;max-width:1180px;margin:0 auto;font:15px/1.35 system-ui,Segoe UI,Arial,sans-serif;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;box-sizing:border-box;overflow:auto");
+  let AC="#0a6c74";try{const v=(Wn.getComputedStyle(D.documentElement).getPropertyValue("--accent")||"").trim();if(/^#[0-9a-f]{6}$/i.test(v))AC=v}catch(e){}
+  const BTN=`font:inherit;font-weight:600;padding:7px 14px;border-radius:10px;border:1px solid ${AC};cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:6px;line-height:1.1;`;
+  const wrap=el("div",`background:#fff;color:#1f2933;border:1px solid #dde3ea;box-shadow:0 1px 3px rgba(16,24,40,.08);border-radius:16px;padding:14px;max-width:1180px;margin:0 auto;font:15px/1.4 "HubSans","Open Sans",system-ui,Segoe UI,Arial,sans-serif;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;box-sizing:border-box;overflow:auto`);
   const left=el("div","flex:1 1 520px;min-width:0"),right=el("div","flex:1 1 250px;max-width:340px;min-width:230px;display:flex;flex-direction:column;gap:10px");
-  const cv=el("canvas","width:100%;height:auto;display:block;border-radius:10px;background:#f6fafb;touch-action:none");cv.width=1440;cv.height=800;
+  const cv=el("canvas","width:100%;height:auto;aspect-ratio:9/5;display:block;border-radius:12px;background:#f7f9fb;touch-action:none;border:1px solid #e3e8ee");cv.width=1440;cv.height=800;
   cv.setAttribute("role","img");cv.setAttribute("aria-label",def.t+" simulation");
   const out=el("div","margin-top:8px;font-weight:600;min-height:1.4em");out.setAttribute("aria-live","polite");
-  const note=el("div","margin-top:6px;font-size:14px;color:#3d5560");
+  const note=el("div","margin-top:6px;font-size:14px;color:#52606d");
   const rec=el("div","margin-top:10px");
   const bar=el("div","display:flex;flex-wrap:wrap;gap:6px");
-  const ctl=el("div","display:flex;flex-direction:column;gap:10px;background:#f1f7f8;border-radius:12px;padding:10px");
+  const ctl=el("div","display:flex;flex-direction:column;gap:10px;background:#f7f9fb;border:1px solid #e3e8ee;border-radius:12px;padding:12px");
   const chal=el("div","");
   left.append(cv,out,note,rec);right.append(bar,ctl,chal);wrap.append(left,right);host.appendChild(wrap);
-  const g=cv.getContext("2d");g.setTransform(2,0,0,2,0,0);
+  const g=cv.getContext("2d");let RS=2;
+  /* sharp on any screen (4K boards): the drawing surface follows the real pixel size */
+  const setRes=()=>{const w=cv.clientWidth||720,dpr=Wn.devicePixelRatio||1;const k=Math.max(1.5,Math.min(6,Math.round(w*dpr/720*4)/4));if(k!==RS||cv.width!==Math.round(720*k)){RS=k;cv.width=Math.round(720*k);cv.height=Math.round(400*k)}g.setTransform(RS,0,0,RS,0,0)};
+  try{if(Wn.ResizeObserver){const ro=new Wn.ResizeObserver(()=>{const k=RS;setRes()});ro.observe(cv)}}catch(e){}
   let alive=true,raf=0,gen=0,speed=1,paused=false;
-  const tb=(label,fn,pri)=>{const b=el("button",BTN+(pri?"background:#0a6c74;color:#fff":"background:#fff;color:#0a6c74"),label);b.type="button";b.onclick=fn;bar.appendChild(b);return b};
+  const tb=(label,fn,pri)=>{const b=el("button",BTN+(pri?"background:"+AC+";color:#fff":"background:#fff;color:"+AC+""),label);b.type="button";b.onclick=fn;bar.appendChild(b);return b};
   const S={cv,g,W:720,H:400,D,
-    group(label){const d=el("div","font-weight:700;font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:#0a6c74;border-top:1px solid #cfe0e2;padding-top:8px;margin-top:2px",label);ctl.appendChild(d);return{show:v=>{d.style.display=v?"block":"none"}}},
-    slider(label,min,max,val,step,unit){const o={v:val},l=el("label","display:block"),top=el("div","display:flex;justify-content:space-between;gap:8px"),s=el("input","width:100%;height:28px;margin:0;accent-color:#0a6c74"),r=el("b");
+    group(label){const d=el("div",`font-weight:700;font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:${AC};border-top:1px solid #e3e8ee;padding-top:8px;margin-top:2px`,label);ctl.appendChild(d);return{show:v=>{d.style.display=v?"block":"none"}}},
+    slider(label,min,max,val,step,unit){const o={v:val},l=el("label","display:block"),top=el("div","display:flex;justify-content:space-between;gap:8px"),s=el("input","width:100%;height:30px;margin:0;accent-color:"+AC),r=el("b");
       s.type="range";s.min=min;s.max=max;s.step=step||1;s.value=val;const sh=()=>{r.textContent=(+s.value)+(unit||"")};
       s.oninput=()=>{o.v=+s.value;sh();if(o.on)o.on(o.v)};sh();const nm=el("span","",label);top.append(nm,r);l.append(top,s);ctl.appendChild(l);o.set=v=>{s.value=v;o.v=+v;sh()};o.label=t=>{nm.textContent=t};o.show=v=>{l.style.display=v?"block":"none"};o.range=(a,b)=>{s.min=a;s.max=b};return o},
-    select(label,opts,val){const o={v:val==null?(Array.isArray(opts[0])?opts[0][0]:opts[0]):val},l=el("label","display:block"),s=el("select","font:inherit;padding:6px;width:100%;min-height:36px;border-radius:8px;border:1px solid #8aa");
+    select(label,opts,val){const o={v:val==null?(Array.isArray(opts[0])?opts[0][0]:opts[0]):val},l=el("label","display:block"),s=el("select","font:inherit;padding:6px;width:100%;min-height:36px;border-radius:8px;border:1px solid #c5ced8;background:#fff");
       opts.forEach(x=>{const op=el("option");op.value=Array.isArray(x)?x[0]:x;op.textContent=Array.isArray(x)?x[1]:x;s.appendChild(op)});s.value=o.v;
       s.onchange=()=>{o.v=s.value;if(o.on)o.on(o.v)};const fill=list=>{s.innerHTML="";list.forEach(x=>{const op=el("option");op.value=Array.isArray(x)?x[0]:x;op.textContent=Array.isArray(x)?x[1]:x;s.appendChild(op)})};l.append(el("div","",label),s);ctl.appendChild(l);o.set=v=>{s.value=v;o.v=s.value};o.options=list=>{fill(list);o.v=s.value};o.show=v=>{l.style.display=v?"block":"none"};return o},
-    check(label,val){const o={v:!!val},l=el("label","display:flex;align-items:center;gap:8px;min-height:30px"),c=el("input","width:20px;height:20px;accent-color:#0a6c74");c.type="checkbox";c.checked=!!val;c.onchange=()=>{o.v=c.checked;if(o.on)o.on(o.v)};l.append(c,el("span","",label));ctl.appendChild(l);o.set=v=>{c.checked=!!v;o.v=!!v};o.show=v=>{l.style.display=v?"flex":"none"};return o},
-    button(label,fn){const b=el("button",BTN+"background:#0a6c74;color:#fff",label);b.type="button";b.onclick=fn;ctl.appendChild(b);return b},
+    check(label,val){const o={v:!!val},l=el("label","display:flex;align-items:center;gap:8px;min-height:30px"),c=el("input","width:20px;height:20px;accent-color:"+AC);c.type="checkbox";c.checked=!!val;c.onchange=()=>{o.v=c.checked;if(o.on)o.on(o.v)};l.append(c,el("span","",label));ctl.appendChild(l);o.set=v=>{c.checked=!!v;o.v=!!v};o.show=v=>{l.style.display=v?"flex":"none"};return o},
+    button(label,fn){const b=el("button",BTN+"background:"+AC+";color:#fff",label);b.type="button";b.onclick=fn;ctl.appendChild(b);return b},
     out(h){out.innerHTML=h},note(h){note.innerHTML=h},
     /* record(cols,fn): adds a results table. fn returns one row of values */
     record(cols,fn){rec.innerHTML="";const rows=[],box=el("div","overflow-x:auto"),tbl=el("table","border-collapse:collapse;font-size:13px;width:100%"),bb=el("div","display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px");
-      const draw=()=>{tbl.innerHTML="<tr>"+cols.map(c=>`<th style="border:1px solid #9bb;padding:3px 6px;background:#e7f1f2;text-align:left">${c}</th>`).join("")+"</tr>"+rows.map(r=>"<tr>"+r.map(v=>`<td style="border:1px solid #9bb;padding:3px 6px">${v}</td>`).join("")+"</tr>").join("")};
-      const mk=(t,f,p)=>{const b=el("button",BTN+"min-height:32px;padding:5px 12px;"+(p?"background:#0a6c74;color:#fff":"background:#fff;color:#0a6c74"),t);b.type="button";b.onclick=f;bb.appendChild(b)};
+      const draw=()=>{tbl.innerHTML="<tr>"+cols.map(c=>`<th style="border:1px solid #d3dae2;padding:3px 6px;background:#eef2f6;text-align:left">${c}</th>`).join("")+"</tr>"+rows.map(r=>"<tr>"+r.map(v=>`<td style="border:1px solid #d3dae2;padding:3px 6px">${v}</td>`).join("")+"</tr>").join("")};
+      const mk=(t,f,p)=>{const b=el("button",BTN+"min-height:32px;padding:5px 12px;"+(p?"background:"+AC+";color:#fff":"background:#fff;color:"+AC+""),t);b.type="button";b.onclick=f;bb.appendChild(b)};
       mk("Record this reading",()=>{const r=fn();if(!r)return;rows.push(r.map(v=>typeof v==="number"?+v.toFixed(2):v));if(rows.length>40)rows.shift();draw()},1);mk("Clear table",()=>{rows.length=0;draw()});
       mk("Download CSV",()=>{const csv="﻿"+[cols].concat(rows).map(r=>r.map(v=>'"'+String(v).replace(/<[^>]+>/g,"").replace(/"/g,'""')+'"').join(",")).join("\r\n"),a=D.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=id+"-results.csv";D.body.appendChild(a);a.click();a.remove()});
       box.appendChild(tbl);rec.append(el("div","font-weight:700;margin-bottom:4px","Results table"),bb,box);draw();S.rows=rows},
     /* challenge([[question,answer],...]) */
     challenge(list){chal.innerHTML="";let k=0;const box=el("div","background:#fff7e0;border:1px solid #e0c36a;border-radius:12px;padding:10px"),q=el("div","font-weight:600"),a=el("div","margin-top:6px;color:#0a5c2e;font-weight:600"),row=el("div","display:flex;gap:6px;margin-top:8px;flex-wrap:wrap");
       const show=()=>{q.textContent=`Challenge ${k+1} of ${list.length}: ${list[k][0]}`;a.textContent=""};
-      const mk=(t,f)=>{const b=el("button",BTN+"min-height:32px;padding:5px 12px;background:#fff;color:#0a6c74",t);b.type="button";b.onclick=f;row.appendChild(b)};
+      const mk=(t,f)=>{const b=el("button",BTN+"min-height:32px;padding:5px 12px;background:#fff;color:"+AC+"",t);b.type="button";b.onclick=f;row.appendChild(b)};
       mk("Show answer",()=>{a.textContent=list[k][1]});mk("Next challenge",()=>{k=(k+1)%list.length;show()});box.append(q,a,row);chal.appendChild(box);show()},
     clear(c){g.fillStyle=c||"#f6fafb";g.fillRect(0,0,720,400)},
-    circ(x,y,r,f,s,w){g.beginPath();g.arc(x,y,Math.max(0,r),0,7);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=w||1.5;g.stroke()}},
+    circ(x,y,r,f,s,w){g.beginPath();g.arc(x,y,Math.max(0,r),0,7);
+      /* small solid-coloured circles (particles, atoms, ions) are drawn as shaded spheres */
+      if(f&&typeof f==="string"&&/^#[0-9a-f]{6}$/i.test(f)&&r>=3.5&&r<=22&&!S.flat){const gr=g.createRadialGradient(x-r*.38,y-r*.42,r*.08,x,y,r);gr.addColorStop(0,SH(f,.55));gr.addColorStop(.45,f);gr.addColorStop(1,SH(f,-.28));g.fillStyle=gr;g.fill();
+        if(s){g.strokeStyle=(s==="#16252b"||s==="#000"||s==="#1f2933")?SH(f,-.45):s;g.lineWidth=Math.min(w||1.2,1.4);g.stroke()}return}
+      if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=w||1.5;g.stroke()}},
     rect(x,y,w,h,f,s,lw){if(f){g.fillStyle=f;g.fillRect(x,y,w,h)}if(s){g.strokeStyle=s;g.lineWidth=lw||1.5;g.strokeRect(x,y,w,h)}},
     rrect(x,y,w,h,r,f,s,lw){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=lw||1.5;g.stroke()}},
     ell(x,y,rx,ry,f,s,lw,rot){g.beginPath();g.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),rot||0,0,7);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=lw||1.5;g.stroke()}},
     poly(pts,f,s,lw){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=lw||1.5;g.stroke()}},
     ln(x1,y1,x2,y2,c,w,dash){g.beginPath();g.setLineDash(dash||[]);g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=c||"#16252b";g.lineWidth=w||1.5;g.stroke();g.setLineDash([])},
-    txt(s,x,y,size,c,al,b){g.font=(b?"700 ":"")+(size||14)+"px system-ui,Segoe UI,Arial";g.fillStyle=c||"#16252b";g.textAlign=al||"left";g.fillText(s,x,y)},
+    txt(s,x,y,size,c,al,b){g.font=(b?"700 ":"")+(size||14)+'px "HubSans","Open Sans",system-ui,Segoe UI,Arial';g.fillStyle=c||"#16252b";g.textAlign=al||"left";g.fillText(s,x,y)},
     arrow(x1,y1,x2,y2,c,w){S.ln(x1,y1,x2,y2,c,w||2);const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));g.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));g.closePath();g.fillStyle=c||"#16252b";g.fill()},
     bar(x,y,w,h,frac,c,label){S.rect(x,y,w,h,"#fff","#16252b");S.rect(x,y+h*(1-Math.max(0,Math.min(1,frac))),w,h*Math.max(0,Math.min(1,frac)),c||"#2fa3a3");if(label)S.txt(label,x+w/2,y+h+15,11,"#3d5560","center")},
     legend(x,y,items){items.forEach((it,i)=>{S.rect(x,y+i*18-9,14,10,it[1]);S.txt(it[0],x+20,y+i*18,12)})},
@@ -29733,14 +29743,15 @@ function simMount(host,id){
     loop(fn){const my=gen;let last=0;const step=t=>{if(!alive||my!==gen||!cv.isConnected)return;const dt=paused?0:Math.min(.05,last?(t-last)/1000:.016)*speed;last=t;try{fn(dt,t/1000)}catch(e){console.error(e);return}raf=Wn.requestAnimationFrame(step)};raf=Wn.requestAnimationFrame(step)},
     pointer(fn){S._ptr=fn},
     rnd:(a,b)=>a+Math.random()*(b-a)};
+  if(typeof SIMART==="function")SIMART(S,g);
   const ph=e=>{if(!S._ptr)return;const r=cv.getBoundingClientRect();S._ptr((e.clientX-r.left)*720/r.width,(e.clientY-r.top)*400/r.height,e.type)};
   cv.addEventListener("pointerdown",ph);cv.addEventListener("pointermove",ph);cv.addEventListener("pointerup",ph);
-  const start=()=>{gen++;ctl.innerHTML="";rec.innerHTML="";chal.innerHTML="";out.innerHTML="";note.innerHTML="";S._ptr=null;paused=false;pb.textContent="Pause";g.setTransform(2,0,0,2,0,0);
+  const start=()=>{gen++;ctl.innerHTML="";rec.innerHTML="";chal.innerHTML="";out.innerHTML="";note.innerHTML="";S._ptr=null;paused=false;pb.textContent="⏸ Pause";setRes();
     try{def.run(S)}catch(e){console.error(e);out.textContent="This simulation could not start."}};
-  const pb=tb("Pause",()=>{paused=!paused;pb.textContent=paused?"Play":"Pause"},1);
-  tb("Reset",start);
-  const sp=el("select",BTN+"background:#fff;color:#0a6c74;padding:6px 8px");[["0.25","¼ speed"],["0.5","½ speed"],["1","Normal speed"],["2","2× speed"],["4","4× speed"]].forEach(x=>{const o=el("option","",x[1]);o.value=x[0];sp.appendChild(o)});sp.value="1";sp.onchange=()=>{speed=+sp.value};sp.setAttribute("aria-label","Speed");bar.appendChild(sp);
-  tb("Full screen",()=>{try{if(D.fullscreenElement)D.exitFullscreen();else wrap.requestFullscreen()}catch(e){}});
+  const pb=tb("⏸ Pause",()=>{paused=!paused;pb.textContent=paused?"▶ Play":"⏸ Pause"},1);
+  tb("↺ Reset",start);
+  const sp=el("select",BTN+"background:#fff;color:"+AC+";padding:6px 8px");[["0.25","¼ speed"],["0.5","½ speed"],["1","Normal speed"],["2","2× speed"],["4","4× speed"]].forEach(x=>{const o=el("option","",x[1]);o.value=x[0];sp.appendChild(o)});sp.value="1";sp.onchange=()=>{speed=+sp.value};sp.setAttribute("aria-label","Speed");bar.appendChild(sp);
+  tb("⛶ Full screen",()=>{try{if(D.fullscreenElement)D.exitFullscreen();else wrap.requestFullscreen()}catch(e){}});
   start();
   return()=>{alive=false;try{Wn.cancelAnimationFrame(raf)}catch(e){}};
 }
@@ -29758,6 +29769,84 @@ function SIMUI(app,env,openId){
   if(openId&&SIMS[openId])open(openId);
 }
 function simProject(id){if(typeof PROJ==="undefined"||!SIMS[id])return;PROJ.show("sim:"+id,el=>{el.innerHTML=`<h1 style="margin:0 0 10px">${SIMS[id].t}</h1><div></div>`;simMount(el.lastElementChild,id)})}
+
+/* ===== Simulation artwork kit (v5.2): realistic lab glassware, apparatus and living things, shared by all simulations ===== */
+function SIMART(S,g){
+  const GL="rgba(120,160,190,.9)",GLF="rgba(220,236,246,.35)";
+  const path=(pts)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]))};
+  const lg=(x1,y1,x2,y2,stops)=>{const l=g.createLinearGradient(x1,y1,x2,y2);stops.forEach(([o,c])=>l.addColorStop(o,c));return l};
+  const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+  /* glass highlight stripe */
+  const shine=(x,y,w,h)=>{g.save();g.globalAlpha=.55;g.fillStyle=lg(x,0,x+w,0,[[0,"rgba(255,255,255,0)"],[.5,"rgba(255,255,255,.95)"],[1,"rgba(255,255,255,0)"]]);g.fillRect(x,y,w,h);g.restore()};
+  /* liquid with a meniscus, drawn inside a clip */
+  const liquid=(x,y,w,h,col,alpha)=>{if(h<=0)return;g.fillStyle=lg(x,0,x+w,0,[[0,rgba(SH(col,-.18),alpha)],[.35,rgba(SH(col,.15),alpha)],[1,rgba(SH(col,-.25),alpha)]]);g.fillRect(x,y,w,h);
+    g.beginPath();g.moveTo(x,y-3);g.quadraticCurveTo(x+w/2,y+4,x+w,y-3);g.lineTo(x+w,y+1);g.lineTo(x,y+1);g.closePath();g.fillStyle=rgba(SH(col,-.3),Math.min(1,alpha+.15));g.fill()};
+  Object.assign(S,{
+    /* beaker: x,y = top-left of the glass; o.level 0..1, o.liquid colour, o.marks */
+    beaker(x,y,w,h,o){o=o||{};const r=8;
+      g.save();path([[x,y],[x,y+h-r],[x+r,y+h],[x+w-r,y+h],[x+w,y+h-r],[x+w,y]]);g.closePath();g.fillStyle=GLF;g.fill();g.clip();
+      if(o.level>0)liquid(x,y+h*(1-o.level),w,h*o.level+2,o.liquid||"#9fd3ef",o.alpha||.75);
+      if(o.inside)o.inside();g.restore();
+      if(o.marks!==false)for(let i=1;i<=4;i++){const yy=y+h-h*i/5;S.ln(x+6,yy,x+(i%2?18:13),yy,"rgba(70,100,120,.7)",1.2)}
+      shine(x+w*.72,y+10,w*.1,h-20);
+      g.beginPath();g.moveTo(x-6,y-4);g.quadraticCurveTo(x-2,y-2,x,y+4);g.lineTo(x,y+h-r);g.quadraticCurveTo(x,y+h,x+r,y+h);g.lineTo(x+w-r,y+h);g.quadraticCurveTo(x+w,y+h,x+w,y+h-r);g.lineTo(x+w,y+2);g.quadraticCurveTo(x+w,y-2,x+w+3,y-3);
+      g.strokeStyle=GL;g.lineWidth=2.4;g.lineJoin="round";g.stroke()},
+    /* test tube: x = left, y = top */
+    tube(x,y,w,h,o){o=o||{};const r=w/2;
+      g.save();g.beginPath();g.moveTo(x,y);g.lineTo(x,y+h-r);g.arc(x+r,y+h-r,r,Math.PI,0,true);g.lineTo(x+w,y);g.closePath();g.fillStyle=GLF;g.fill();g.clip();
+      if(o.level>0)liquid(x,y+h*(1-o.level),w,h*o.level+r,o.liquid||"#9fd3ef",o.alpha||.8);
+      if(o.solid){g.fillStyle=o.solid;g.beginPath();g.ellipse(x+r,y+h-r*.55,r*.85,r*.5,0,0,7);g.fill()}
+      if(o.inside)o.inside();g.restore();
+      shine(x+w*.62,y+6,w*.16,h-r-6);
+      g.beginPath();g.moveTo(x,y);g.lineTo(x,y+h-r);g.arc(x+r,y+h-r,r,Math.PI,0,true);g.lineTo(x+w,y);g.strokeStyle=GL;g.lineWidth=2.2;g.stroke();
+      S.ell(x+r,y,r+2,3,"rgba(255,255,255,.6)",GL,1.6)},
+    /* conical flask: cx = centre, y = top of neck */
+    flask(cx,y,w,h,o){o=o||{};const nw=w*.26,nh=h*.28;const pts=[[cx-nw/2,y],[cx-nw/2,y+nh],[cx-w/2,y+h-6],[cx-w/2+6,y+h],[cx+w/2-6,y+h],[cx+w/2,y+h-6],[cx+nw/2,y+nh],[cx+nw/2,y]];
+      g.save();path(pts);g.closePath();g.fillStyle=GLF;g.fill();g.clip();if(o.level>0)liquid(cx-w/2,y+h-(h-nh)*o.level,w,(h-nh)*o.level+2,o.liquid||"#9fd3ef",o.alpha||.75);if(o.inside)o.inside();g.restore();
+      g.save();g.globalAlpha=.5;g.strokeStyle="#fff";g.lineWidth=4;g.beginPath();g.moveTo(cx+nw/2-4,y+nh+6);g.lineTo(cx+w/2-14,y+h-12);g.stroke();g.restore();
+      path(pts);g.strokeStyle=GL;g.lineWidth=2.4;g.lineJoin="round";g.stroke();S.ell(cx,y,nw/2+3,3,"rgba(255,255,255,.6)",GL,1.6)},
+    /* burette: x,y top-left; o.level 0..1; o.open tap */
+    burette(x,y,w,h,o){o=o||{};
+      g.save();g.beginPath();g.rect(x,y,w,h);g.fillStyle=GLF;g.fill();g.clip();if(o.level>0)liquid(x,y+h*(1-o.level),w,h*o.level,o.liquid||"#cfe3f7",o.alpha||.8);g.restore();
+      for(let i=0;i<=50;i++){const yy=y+6+(h-12)*i/50;S.ln(x,yy,x+(i%5?5:10),yy,"rgba(40,60,80,.8)",i%5?.8:1.2);if(i%10===0)S.txt(String(i),x+w+4,yy+4,9,"#3d4f5c")}
+      shine(x+w*.6,y+4,w*.2,h-8);g.strokeStyle=GL;g.lineWidth=2;g.strokeRect(x,y,w,h);
+      S.poly([[x,y+h],[x+w,y+h],[x+w*.62,y+h+14],[x+w*.38,y+h+14]],GLF,GL,1.6);
+      S.rrect(x-7,y+h+12,w+14,9,3,"#5b6770","#2f3a42",1);S.rrect(x+w/2-3,y+h+7,6,19,2,o.open?"#c0392b":"#7a8791",null);
+      S.ln(x+w/2,y+h+21,x+w/2,y+h+36,GL,3)},
+    /* Bunsen burner: cx, base y; o.flame "blue" | "yellow" | 0 */
+    bunsen(cx,y,o){o=o||{};const t=(S._t||0);
+      if(o.color){const fh=60,c=o.color,wob=Math.sin(t*18)*3;g.beginPath();g.moveTo(cx-11,y-92);g.quadraticCurveTo(cx-15,y-92-fh*.5,cx+wob,y-92-fh);g.quadraticCurveTo(cx+15,y-92-fh*.5,cx+11,y-92);g.closePath();
+        g.fillStyle=lg(cx,y-92-fh,cx,y-92,[[0,rgba(c,0)],[.35,rgba(c,.85)],[1,rgba(SH(c,-.2),.95)]]);g.fill();g.beginPath();g.moveTo(cx-5,y-92);g.quadraticCurveTo(cx,y-92-fh*.45,cx+5,y-92);g.fillStyle="rgba(90,140,255,.8)";g.fill()}
+      else if(o.flame){const f=o.flame==="yellow";const fh=f?70:52,fl=lg(cx,y-92-fh,cx,y-92,f?[[0,"rgba(255,220,120,0)"],[.35,"rgba(255,190,60,.9)"],[1,"rgba(255,140,30,.95)"]]:[[0,"rgba(120,160,255,0)"],[.4,"rgba(90,130,255,.75)"],[1,"rgba(40,80,220,.95)"]]);
+        const wob=Math.sin(t*18)*2;g.beginPath();g.moveTo(cx-9,y-92);g.quadraticCurveTo(cx-12,y-92-fh*.5,cx+wob,y-92-fh);g.quadraticCurveTo(cx+12,y-92-fh*.5,cx+9,y-92);g.closePath();g.fillStyle=fl;g.fill();
+        if(!f){g.beginPath();g.moveTo(cx-5,y-92);g.quadraticCurveTo(cx,y-92-fh*.55,cx+5,y-92);g.fillStyle="rgba(120,220,255,.85)";g.fill()}}
+      S.rrect(cx-8,y-94,16,74,3,lg(cx-8,0,cx+8,0,[[0,"#7d8a93"],[.4,"#d9e0e5"],[1,"#5f6b73"]]),"#3e4950",1);
+      S.rrect(cx-11,y-36,22,10,3,"#8b969e","#3e4950",1);
+      S.poly([[cx-34,y],[cx+34,y],[cx+26,y-10],[cx-26,y-10]],lg(0,y-10,0,y,[[0,"#4a555d"],[1,"#262e33"]]),"#1d2327",1)},
+    /* tripod and gauze over a burner */
+    tripod(cx,y,w,h){S.ln(cx-w/2,y+h,cx-w/2+10,y,"#3b444b",4);S.ln(cx+w/2,y+h,cx+w/2-10,y,"#3b444b",4);S.ln(cx,y+h-6,cx,y,"#2b3237",4);
+      S.rrect(cx-w/2-6,y-5,w+12,6,2,"#9aa4ab","#4a545b",1);for(let i=0;i<10;i++)S.ln(cx-w/2+i*w/9,y-5,cx-w/2+i*w/9,y+1,"#5b656c",.6)},
+    /* rising bubbles inside a box (animated by S._t) */
+    bubbles(x,y,w,h,n,o){o=o||{};const t=S._t||0,sp=o.speed||40;for(let i=0;i<n;i++){const k=(i*0.6180339)%1,yy=y+h-((t*sp*(0.6+k)+i*37)%h),xx=x+w*((k*7.3+i*.13)%1)+Math.sin(t*3+i)*2;const r=(o.r||2.4)*(0.7+k*.6);
+      g.beginPath();g.arc(xx,yy,r,0,7);g.fillStyle="rgba(255,255,255,.55)";g.fill();g.strokeStyle="rgba(90,130,160,.8)";g.lineWidth=.8;g.stroke()}},
+    /* a leaf: base x,y, length, angle (radians), colour */
+    leaf(x,y,len,ang,col){col=col||"#3f8f3a";g.save();g.translate(x,y);g.rotate(ang);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(len*.45,-len*.32,len,0);g.quadraticCurveTo(len*.45,len*.32,0,0);
+      g.fillStyle=lg(0,-len*.3,0,len*.3,[[0,SH(col,.25)],[.5,col],[1,SH(col,-.25)]]);g.fill();g.strokeStyle=SH(col,-.4);g.lineWidth=1;g.stroke();
+      g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(len*.5,-len*.02,len*.95,0);g.strokeStyle=SH(col,.35);g.lineWidth=1.1;g.stroke();
+      for(let i=1;i<5;i++){const px=len*i/5.5;g.beginPath();g.moveTo(px,0);g.lineTo(px+len*.1,-len*.12*(1-i/6));g.moveTo(px,0);g.lineTo(px+len*.1,len*.12*(1-i/6));g.strokeStyle=rgba(SH(col,.35),.8);g.lineWidth=.7;g.stroke()}g.restore()},
+    /* smooth curved tube (vessel, gut, tubule) through points, with a 3-D shaded look */
+    vessel(pts,w,col){const draw=(lw,c)=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;g.quadraticCurveTo(pts[i][0],pts[i][1],mx,my)}const L=pts[pts.length-1];g.lineTo(L[0],L[1]);g.lineWidth=lw;g.strokeStyle=c;g.lineCap="round";g.lineJoin="round";g.stroke()};
+      draw(w+3,SH(col,-.45));draw(w,col);draw(w*.35,SH(col,.35));g.lineCap="butt"},
+    /* soft shadow under an object */
+    shadow(cx,y,rx){g.save();const r=g.createRadialGradient(cx,y,1,cx,y,rx);r.addColorStop(0,"rgba(0,0,0,.18)");r.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=r;g.beginPath();g.ellipse(cx,y,rx,rx*.22,0,0,7);g.fill();g.restore()},
+    /* bench surface */
+    bench(y){g.fillStyle=lg(0,y,0,400,[[0,"#d9c3a0"],[1,"#b99a6e"]]);g.fillRect(0,y,720,400-y);S.ln(0,y,720,y,"#9c7f57",1.5)},
+    grad:lg,rgba,shine,
+    hex(c){if(/^#/.test(c))return c;const m=c.match(/\d+/g);return"#"+m.slice(0,3).map(v=>(+v).toString(16).padStart(2,"0")).join("")}
+  });
+  /* remember time for animated artwork */
+  const L=S.loop;S.loop=fn=>L((dt,t)=>{S._t=t;fn(dt,t)});
+}
 
 /* ===== Simulations A: Chemistry 0620 ===== */
 SIM("particles","Particles: solid, liquid and gas",{chem:["1.1","1.2"]},"Heat or cool a substance and watch the particles change arrangement and movement.",S=>{
@@ -29832,9 +29921,15 @@ SIM("titration","Virtual titration",{chem:["3.6","12.2"]},"Add sodium hydroxide 
   let ca=+(S.rnd(.06,.14)).toFixed(3),v=0,pts=[[0,0]],shown=false;const cb=.1,pH=v=>{const na=ca*25,nb=cb*v,tot=25+v;if(Math.abs(na-nb)<1e-9)return 7;return na>nb?-Math.log10((na-nb)/tot):14+Math.log10((nb-na)/tot)};
   const add=x=>{v=Math.min(50,+(v+x).toFixed(2));pts.push([v,pH(v)]);draw()};
   S.button("Add 1.0 cm³",()=>add(1));S.button("Add 0.1 cm³",()=>add(.1));S.button("Show the working",()=>{shown=true;draw()});S.button("New acid",()=>{ca=+(S.rnd(.06,.14)).toFixed(3);v=0;pts=[[0,pH(0)]];shown=false;draw()});
-  function draw(){S.clear();const ph=pH(v),pink=ph>8.2;S.rect(95,30,30,220,"#fff","#16252b",2);S.rect(96,31+v/50*218,28,219-v/50*218,"#cfe3f5");for(let i=0;i<=10;i++){S.ln(125,31+i*21.8,133,31+i*21.8);S.txt(String(i*5),137,35+i*21.8,10)}
-    S.ln(110,250,110,275,"#16252b",3);S.g.beginPath();S.g.moveTo(92,290);S.g.lineTo(128,290);S.g.lineTo(165,370);S.g.lineTo(55,370);S.g.closePath();S.g.fillStyle=pink?"#f4a8c8":"#f2f6f7";S.g.fill();S.g.strokeStyle="#16252b";S.g.lineWidth=2;S.g.stroke();
-    S.txt("0.100 mol/dm³ NaOH",30,20,12);S.txt("25.0 cm³ HCl + phenolphthalein",20,392,12);
+  function draw(){S.clear();const ph=pH(v),pink=ph>8.2;
+    /* clamp stand, burette, conical flask on a white tile */
+    S.rrect(20,372,200,14,3,S.grad(0,372,0,386,[[0,"#6b7780"],[1,"#3a434a"]]),null);S.rect(38,22,7,352,S.grad(38,0,45,0,[[0,"#9aa5ad"],[.5,"#e2e7eb"],[1,"#7c8890"]]));
+    S.rect(40,108,62,6,"#59646c");S.rrect(96,100,30,20,4,"#2f3a42",null);
+    S.burette(98,24,24,222,{level:1-v/50,open:false});
+    if(v>0&&v<50)S.circ(110,283,2.2,"#cfe3f7","rgba(90,130,160,.8)",.8);
+    S.rrect(55,362,110,10,2,"#f4f6f8","#c8d0d7",1);
+    S.flask(110,282,104,80,{level:.42,liquid:pink?"#f08cb8":"#e8f1f7",alpha:pink?.75:.55});
+    S.txt("0.100 mol/dm³ NaOH",150,40,12,"#3d4f5c");S.txt("25.0 cm³ HCl + phenolphthalein",175,355,12,"#3d4f5c");
     S.plot({x:290,y:40,w:380,h:290},{xmin:0,xmax:50,ymin:0,ymax:14,xl:"Volume of NaOH added / cm³",yl:"pH"},[{pts}],[{x:v,y:ph}]);
     const eq=ca*25/cb;S.out(`Burette reading: <b>${v.toFixed(2)} cm³</b> · indicator: <b>${pink?"pink":"colourless"}</b>`+(shown?`<br>End-point = ${eq.toFixed(2)} cm³. Moles NaOH = 0.100 × ${eq.toFixed(2)}/1000 = ${(eq/1e4).toFixed(5)} mol = moles HCl (1:1). Concentration of HCl = ${(eq/1e4).toFixed(5)} ÷ 0.0250 = <b>${ca.toFixed(3)} mol/dm³</b>.`:""))}
   pts=[[0,pH(0)]];draw();S.note("Add 1.0 cm³ at a time until you are close to the colour change, then switch to 0.1 cm³ steps for an accurate end-point. Calculate the concentration before you show the working.")});
@@ -29855,12 +29950,15 @@ SIM("electrolysis","Electrolysis",{chem:["4.1","4.2"]},"Choose an electrolyte an
     cuc:{n:"Aqueous copper(II) sulfate, carbon electrodes",cat:["Cu²⁺","H⁺"],an:["SO₄²⁻","OH⁻"],c:"Copper (pink-brown solid)",a:"Oxygen gas",ce:"Cu²⁺ + 2e⁻ → Cu",ae:"4OH⁻ → O₂ + 2H₂O + 4e⁻"},
     cucu:{n:"Aqueous copper(II) sulfate, copper electrodes",cat:["Cu²⁺","H⁺"],an:["SO₄²⁻","OH⁻"],c:"Copper is deposited (cathode gains mass)",a:"Copper anode dissolves (loses mass)",ce:"Cu²⁺ + 2e⁻ → Cu",ae:"Cu → Cu²⁺ + 2e⁻"}};
   const K=S.select("Electrolyte",Object.keys(E).map(k=>[k,E[k].n])),on=S.check("Switch on",false);let I=[];const mk=()=>{const e=E[K.v];I=[];for(let i=0;i<22;i++){const pos=i%2===0,l=pos?e.cat:e.an;I.push({x:S.rnd(240,480),y:S.rnd(190,330),pos,t:l[i%4<2?0:l.length-1]})}};K.on=mk;mk();
-  S.loop(dt=>{const e=E[K.v];S.clear();S.rect(200,160,320,200,"#e4f1f8","#16252b",3);S.rect(245,90,22,230,"#555","#16252b");S.rect(453,90,22,230,"#555","#16252b");
-    S.ln(256,90,256,50);S.ln(464,90,464,50);S.ln(256,50,330,50);S.ln(390,50,464,50);S.ln(330,35,330,65,"#16252b",2);S.ln(345,42,345,58,"#16252b",4);S.ln(375,35,375,65,"#16252b",2);S.ln(390,42,390,58,"#16252b",4);
+  S.loop(dt=>{const e=E[K.v];S.clear();const molten=K.v==="pbbr";S.beaker(200,150,320,210,{level:.86,liquid:molten?"#e9b07a":K.v.startsWith("cu")?"#5f9fe0":"#cfe6f5",alpha:molten?.7:.55});
+    const rod=(x,c)=>{S.rrect(x-11,88,22,236,3,S.grad(x-11,0,x+11,0,[[0,SH(c,-.35)],[.45,SH(c,.35)],[1,SH(c,-.45)]]),SH(c,-.55),1);S.rrect(x-14,78,28,14,3,"#c0392b",null)};
+    const ec=K.v==="cucu"?"#b87333":"#3a3f44";rod(256,ec);rod(464,ec);
+    S.ln(256,78,256,50,"#c0392b",2.5);S.ln(464,78,464,50,"#1f2933",2.5);S.ln(256,50,318,50,"#c0392b",2.5);S.ln(402,50,464,50,"#1f2933",2.5);
+    S.rrect(318,32,84,36,6,S.grad(0,32,0,68,[[0,"#3b4248"],[1,"#1d2226"]]),null);S.rrect(318,32,22,36,6,"#c9a227",null);S.txt("−  +",368,55,14,"#fff","center",1);S.txt("power supply",360,24,11,"#52606d","center");
     S.txt("cathode (−)",256,382,13,"#3b82c4","center",1);S.txt("anode (+)",464,382,13,"#d9482b","center",1);
     I.forEach(i=>{const tx=i.pos?270:450;if(on.v){i.x+=Math.sign(tx-i.x)*26*dt;if(Math.abs(i.x-tx)<3){i.x=S.rnd(300,420);i.y=S.rnd(190,330)}}i.x+=S.rnd(-.6,.6);i.y+=S.rnd(-.6,.6);i.y=Math.max(180,Math.min(340,i.y));
       S.circ(i.x,i.y,13,i.pos?"#fbd9c9":"#cfe0f7","#16252b",1);S.txt(i.t,i.x,i.y+4,10,null,"center")});
-    if(on.v){for(let b=0;b<3;b++){S.circ(238,300-((Date.now()/14+b*70)%130),4,null,"#3b82c4");S.circ(482,300-((Date.now()/14+b*60)%130),4,null,"#d9482b")}}
+    if(on.v){if(!/copper|Lead/.test(e.c))S.bubbles(238,200,14,120,7,{speed:50,r:3});if(!/Copper anode/.test(e.a))S.bubbles(476,200,14,120,7,{speed:45,r:3});if(K.v==="pbbr"){S.g.globalAlpha=.35;S.rect(454,150,30,60,"#a0401a");S.g.globalAlpha=1}}
     S.out(on.v?`<b>Cathode:</b> ${e.c}. ${e.ce}<br><b>Anode:</b> ${e.a}. ${e.ae}`:"Switch on the power supply. Positive ions (cations) move to the cathode; negative ions (anions) move to the anode.")});
   S.note("Ask: why does hydrogen form instead of sodium in the aqueous solution? Reduction happens at the cathode and oxidation at the anode.")});
 
@@ -29945,9 +30043,18 @@ SIM("enzyme","Enzymes: temperature and pH",{bio:["5.1","5.2"],alevel:["3.1","3.2
 SIM("photosynthesis","Limiting factors in photosynthesis",{bio:["6.2"],alevel:["13.2"]},"Change light, carbon dioxide and temperature for a piece of pondweed and count the oxygen bubbles.",S=>{
   const L=S.slider("Light intensity",0,100,40,1," %"),C=S.slider("Carbon dioxide",0,0.2,0.04,0.01," %"),T=S.slider("Temperature",5,50,25,1," °C");
   const fT=t=>t<=30?Math.pow(2,(t-30)/10):Math.max(0,1-Math.pow((t-30)/14,2)),rate=(l,c,t)=>Math.min(l/60,c/.1,1)*fT(t)*100;let B=[],acc=0;
-  S.loop(dt=>{const r=rate(L.v,C.v,T.v);S.clear();S.rect(60,60,150,300,"#dff1f6","#16252b",3);S.g.strokeStyle="#2f7a3a";S.g.lineWidth=7;S.g.beginPath();S.g.moveTo(135,355);S.g.bezierCurveTo(110,280,160,220,135,150);S.g.stroke();for(let i=0;i<7;i++)S.g.fillRect(118+(i%2)*20,180+i*24,16,6);
-    S.circ(300,90,26+L.v/8,`rgba(250,200,40,${.25+L.v/140})`);S.txt("lamp",300,95,12,null,"center");
-    acc+=dt*r/40;while(acc>1){acc--;B.push({x:135+S.rnd(-8,8),y:150})}B.forEach(b=>b.y-=70*dt);B=B.filter(b=>b.y>64);B.forEach(b=>S.circ(b.x,b.y,4,"#fff","#3b82c4"));
+  S.loop(dt=>{const r=rate(L.v,C.v,T.v);S.clear();const g=S.g;
+    /* lamp with glow */
+    const gl=g.createRadialGradient(300,110,4,300,110,70+L.v*1.2);gl.addColorStop(0,`rgba(255,226,120,${.2+L.v/160})`);gl.addColorStop(1,"rgba(255,226,120,0)");g.fillStyle=gl;g.fillRect(150,0,330,340);
+    S.rrect(300,300,64,12,4,"#3a434a",null);S.ln(332,300,332,52,"#4a545b",5);S.ln(332,52,312,62,"#4a545b",5);S.poly([[282,78],[318,50],[330,68],[300,104]],S.grad(282,60,330,90,[[0,"#5b666e"],[1,"#2f383e"]]),"#262e33",1);
+    S.circ(296,96,12,`rgba(255,240,170,${.5+L.v/200})`,null);
+    /* beaker of water with a boiling tube of pondweed */
+    S.beaker(50,120,180,240,{level:.82,liquid:"#bfe3f2",alpha:.45});
+    S.tube(110,70,50,280,{level:.88,liquid:"#cdeaf5",alpha:.5,inside:()=>{
+      g.strokeStyle="#2f6f2c";g.lineWidth=3.5;g.beginPath();g.moveTo(135,340);g.bezierCurveTo(124,290,146,230,135,160);g.stroke();
+      for(let i=0;i<9;i++){const yy=170+i*19,xx=135+Math.sin(i*1.3)*4;for(let j=0;j<4;j++)S.leaf(xx,yy,13,-Math.PI/2+(j-1.5)*.75,"#3f8f3a")}}});
+    S.txt("lamp",290,130,12,"#52606d","center");S.txt("pondweed",135,372,11,"#52606d","center");
+    acc+=dt*r/40;while(acc>1){acc--;B.push({x:135+S.rnd(-8,8),y:150})}B.forEach(b=>b.y-=70*dt);B=B.filter(b=>b.y>78);B.forEach(b=>{S.g.beginPath();S.g.arc(b.x,b.y,3.6,0,7);S.g.fillStyle="rgba(255,255,255,.75)";S.g.fill();S.g.strokeStyle="rgba(70,120,160,.9)";S.g.lineWidth=1;S.g.stroke()});
     S.plot({x:400,y:50,w:290,h:260},{xmin:0,xmax:100,ymin:0,ymax:100,xl:"Light intensity / %",yl:"Rate of photosynthesis"},[{f:l=>rate(l,C.v,T.v)},{f:l=>rate(l,.2,30),c:"#9bb",dash:[5,5],w:1.5}],[{x:L.v,y:r}]);
     const lim=T.v>38?"temperature (enzymes are being denatured)":L.v/60<=Math.min(C.v/.1,1)&&L.v<60?"light intensity":C.v<.1?"carbon dioxide concentration":"temperature (or another factor such as chlorophyll)";
     S.out(`Rate: <b>${r.toFixed(0)}</b> (about ${Math.round(r/40*60)} bubbles per minute). Limiting factor now: <b>${lim}</b>.`)});
@@ -29956,9 +30063,12 @@ SIM("photosynthesis","Limiting factors in photosynthesis",{bio:["6.2"],alevel:["
 SIM("potometer","Transpiration and the potometer",{bio:["8.2"],alevel:["7.2"]},"Change wind, light, humidity and temperature and measure how fast the bubble moves.",S=>{
   const W=S.slider("Wind speed",0,10,2,1," m/s"),L=S.slider("Light",0,100,60,5," %"),Hm=S.slider("Humidity",20,100,50,5," %"),T=S.slider("Temperature",10,40,25,1," °C");let x=640,t=0;S.button("Reset bubble",()=>{x=640;t=0});
   S.loop(dt=>{const r=(.4+L.v/100*1.2)*(1+W.v*.14)*(1.1-Hm.v/100)*(.5+T.v/40)*9;if(x>200){x-=r*dt;t+=dt}S.clear();
-    S.rect(120,250,560,14,"#eaf4fb","#16252b",2);for(let i=0;i<=22;i++){S.ln(200+i*20,264,200+i*20,i%5?270:276);if(i%5===0)S.txt(String(i*5),200+i*20,290,10,null,"center")}S.txt("scale / mm",440,308,11,"#3d5560","center");
-    S.rect(100,230,30,60,"#dff1f6","#16252b",2);S.ln(115,230,115,110,"#2f7a3a",6);[[-40,140],[38,125],[-36,180],[40,170],[0,90]].forEach(p=>{S.g.beginPath();S.g.ellipse(115+p[0],p[1],26,12,p[0]<0?.5:-.5,0,7);S.g.fillStyle="#4fa35a";S.g.fill()});
-    S.rect(x,251,16,12,"#fff","#16252b",1);S.txt("air bubble",x+8,244,10,null,"center");
+    S.rrect(120,250,560,14,6,"rgba(215,234,246,.7)","rgba(120,160,190,.9)",2);S.shine(130,252,540,3);for(let i=0;i<=22;i++){S.ln(200+i*20,264,200+i*20,i%5?270:276);if(i%5===0)S.txt(String(i*5),200+i*20,290,10,null,"center")}S.txt("scale / mm",440,308,11,"#3d5560","center");
+    S.tube(98,232,34,80,{level:.95,liquid:"#cfe8f5",alpha:.55});S.rrect(96,222,38,16,3,S.grad(0,222,0,238,[[0,"#8a5a3a"],[1,"#5e3b24"]]),null);
+    S.vessel([[115,226],[114,180],[118,140],[115,96]],5,"#4d8a3a");
+    [[114,196,52,-2.5],[117,176,56,-.55],[116,150,50,-2.7],[118,130,48,-.45],[115,104,40,-1.9],[116,110,38,-1.2]].forEach(l=>S.leaf(l[0],l[1],l[2],l[3],"#3f8f3a"));
+    S.txt("leafy shoot",60,240,11,"#52606d");
+    S.rrect(x,252,16,10,5,"rgba(255,255,255,.95)","rgba(90,120,140,.9)",1);S.txt("air bubble",x+8,244,10,"#52606d","center");
     for(let i=0;i<Math.round(r/3);i++)S.arrow(150+i*14,120-(Date.now()/40+i*17)%50,156+i*14,100-(Date.now()/40+i*17)%50,"#3b82c4",1.5);
     const moved=(640-x)/4;S.out(`Bubble moved <b>${moved.toFixed(0)} mm</b> in ${t.toFixed(0)} s. Rate of water uptake = <b>${t>1?(moved/t*60).toFixed(0):"…"} mm per minute</b>.`)});
   S.note("Change one factor at a time. Wind and low humidity keep a steep water vapour gradient; light opens the stomata; warmth gives water molecules more kinetic energy.")});
@@ -29970,9 +30080,28 @@ SIM("cardiac","The heart and the cardiac cycle",{bio:["9.1"],alevel:["8.3"]},"Fo
   S.loop(dt=>{if(run.v)u=(u+dt*HR.v/60*.8)%.8;const x=u,av=la(x)>lv(x),sl=lv(x)>aoF(x),sys=x>=.1&&x<.4;S.clear();
     const P=S.plot({x:60,y:30,w:380,h:290},{xmin:0,xmax:.8,ymin:0,ymax:130,xl:"Time / s (one cycle at 75 bpm)",yl:"Pressure / mmHg"},[{f:lv,c:"#d9482b"},{f:aoF,c:"#3b82c4"},{f:la,c:"#2f9e63"}]);S.ln(P.X(x),30,P.X(x),320,"#16252b",1.5,[4,3]);
     S.txt("left ventricle",70,46,12,"#d9482b");S.txt("aorta",170,46,12,"#3b82c4");S.txt("left atrium",220,46,12,"#2f9e63");
-    const cx=570,cy=170,k=sys?.82:1,ka=x<.1?.8:1;S.g.beginPath();S.g.ellipse(cx,cy-70,48*ka,34*ka,0,0,7);S.g.fillStyle="#f2b8b0";S.g.fill();S.g.strokeStyle="#16252b";S.g.lineWidth=2;S.g.stroke();S.txt("atrium",cx,cy-66,12,null,"center");
-    S.g.beginPath();S.g.moveTo(cx-60*k,cy-25);S.g.lineTo(cx+60*k,cy-25);S.g.lineTo(cx,cy+105*k);S.g.closePath();S.g.fillStyle="#e2776b";S.g.fill();S.g.stroke();S.txt("ventricle",cx,cy+20,12,"#fff","center",1);
-    S.rect(cx+40,cy-150,26,90,"#f2b8b0","#16252b");S.txt("aorta",cx+53,cy-158,11,null,"center");
+    const cx=570,cy=170,k=sys?.86:1,ka=x<.1?.82:1,g=S.g;
+    /* aorta: arch leaving the ventricle */
+    S.vessel([[cx+6,cy-30],[cx+4,cy-110],[cx+40,cy-150],[cx+86,cy-128],[cx+96,cy-70]],26,"#d4453c");S.txt("aorta",cx+100,cy-160,11,"#52606d","center");
+    /* heart muscle (left side, cut open) */
+    g.save();g.translate(cx,cy);g.scale(1,1);
+    g.beginPath();g.moveTo(-78,-40);g.bezierCurveTo(-96,10,-60,90,8*k,120*k);g.bezierCurveTo(60,90,98,20,80,-40);g.bezierCurveTo(60,-70,-50,-70,-78,-40);g.closePath();
+    g.fillStyle=S.grad(-90,0,90,0,[[0,"#9c2f2a"],[.45,"#c8483f"],[1,"#8a2823"]]);g.fill();g.strokeStyle="#6e1e1a";g.lineWidth=2;g.stroke();
+    /* left ventricle cavity (smaller when it contracts) */
+    g.beginPath();g.moveTo(-40,-22);g.bezierCurveTo(-52*k,20,-26*k,80*k,6*k,96*k);g.bezierCurveTo(34*k,78*k,52*k,20,40,-22);g.closePath();g.fillStyle=S.grad(0,-20,0,96,[[0,"#e0574c"],[1,"#b8322b"]]);g.fill();g.strokeStyle="#7a211c";g.lineWidth=1.2;g.stroke();
+    /* left atrium */
+    g.beginPath();g.ellipse(-24,-64,48*ka,30*ka,-.15,0,7);g.fillStyle=S.grad(-70,-64,20,-64,[[0,"#b33b33"],[1,"#d9675c"]]);g.fill();g.strokeStyle="#6e1e1a";g.lineWidth=2;g.stroke();
+    g.beginPath();g.ellipse(-24,-64,36*ka,19*ka,-.15,0,7);g.fillStyle="#e8665a";g.fill();
+    S.vessel([[-70,-74],[-100,-84],[-122,-80]],12,"#c0504a");S.txt("pulmonary vein",-128+cx-cx,-92,10,"#52606d","center");
+    /* atrioventricular (bicuspid) valve */
+    const vY=-34;g.lineWidth=4;g.lineCap="round";g.strokeStyle="#f4e1c8";
+    if(av){g.beginPath();g.moveTo(-30,vY);g.lineTo(-24,vY+26);g.moveTo(6,vY);g.lineTo(0,vY+26);g.stroke()}else{g.beginPath();g.moveTo(-30,vY);g.lineTo(-12,vY+6);g.moveTo(6,vY);g.lineTo(-12,vY+6);g.stroke()}
+    /* semilunar valve at the base of the aorta */
+    g.strokeStyle="#f4e1c8";if(sl){g.beginPath();g.moveTo(-6,-40);g.lineTo(-4,-62);g.moveTo(18,-40);g.lineTo(16,-62);g.stroke()}else{g.beginPath();g.moveTo(-6,-46);g.quadraticCurveTo(6,-38,18,-46);g.stroke()}
+    g.lineCap="butt";g.restore();
+    /* blood flow arrows */
+    if(av)S.arrow(cx-14,cy-52,cx-12,cy+4,"rgba(255,255,255,.85)",3);if(sl)S.arrow(cx+6,cy-20,cx+6,cy-96,"rgba(255,255,255,.85)",3);
+    S.txt("left atrium",cx-70,cy-108,11,"#52606d","center");S.txt("left ventricle",cx+8,cy+40,12,"#fff","center",1);
     S.txt("Atrioventricular valve: "+(av?"OPEN":"closed"),cx,cy+135,13,av?"#2f9e63":"#3d5560","center",av);S.txt("Semilunar valve: "+(sl?"OPEN":"closed"),cx,cy+156,13,sl?"#2f9e63":"#3d5560","center",sl);
     S.out(`<b>${x<.1?"Atrial systole":x<.4?"Ventricular systole":"Diastole"}</b>: ${x<.1?"atria contract and push blood into the ventricles.":x<.15?"ventricles start to contract; the atrioventricular valve closes (first heart sound).":x<.32?"ventricle pressure is above aorta pressure, so the semilunar valve opens and blood leaves the heart.":x<.4?"ventricles relax; the semilunar valve closes (second heart sound).":"heart muscle relaxes and the chambers fill with blood from the veins."}`)});
   S.note("Untick Run to stop at any moment. Ask: what makes each valve open or close? (A difference in pressure on its two sides.)")});
@@ -30280,11 +30409,11 @@ SIM("salts","Preparing salts: choose the method",{chem:["7.4","7.5"]},"Pick an a
   S.loop((dt,t)=>{const a=AC[A.v],r=RE[R.v],ty=r[2],salt=r[1]+" "+a[1],insol=ty==="p"||(R.v==="CaCO3"&&A.v==="H2SO4"),blue=/Cu/.test(R.v);
     const steps=ty==="p"?["Mix the two solutions: a precipitate forms.","Filter: the insoluble salt stays in the filter paper as the residue.","Wash the residue with distilled water to remove soluble impurities.","Dry the salt in a warm oven or between filter papers.","Pure, dry insoluble salt."]:ty==="a"?["Titrate: add acid from a burette to the alkali with an indicator until it just changes colour. Note the volume.","Repeat with the same volumes but without the indicator.","Evaporate the solution until crystals start to form.","Leave to cool so crystals form, then filter.","Dry the crystals between filter papers."]:["Add the solid to warm acid, a little at a time, until it is in excess (no more reacts).","Filter to remove the excess solid.","Heat the filtrate to evaporate some water until crystals start to form.","Leave to cool and crystallise.","Filter and dry the crystals between filter papers."];
     S.clear();const liq=ty==="p"?"#f2f6f7":blue&&st>0?"#7fb3e6":"#e4f1f8";
-    if(st===0){S.poly([[250,120],[250,300],[410,300],[410,120]],null,"#16252b",3);S.rect(253,180,154,118,liq);if(ty==="a"){S.rect(322,20,16,150,"#fff","#16252b",2);S.rect(323,60,14,108,"#cfe3f5")}else if(ty==="p"){for(let i=0;i<30;i++)S.circ(260+((i*37)%140),200+((i*53+t*20)%90),3,"#fff","#8a97a0")}else{for(let i=0;i<6;i++)S.rect(280+i*18,285-((i*5)%10),10,10,blue?"#2f7a3a":"#8a97a0");if(ty!=="b")for(let i=0;i<8;i++)S.circ(270+i*16,280-((t*40+i*29)%95),3,null,"#3b82c4")}S.txt(ty==="m"?"bubbles of hydrogen":ty==="c"?"bubbles of carbon dioxide":"",330,110,12,"#3d5560","center")}
-    else if((st===1&&ty!=="a")||(ty!=="p"&&ty!=="a"&&st===4)||(ty==="a"&&st===3)){S.poly([[270,90],[390,90],[340,170],[340,210],[320,210],[320,170]],"#fff","#16252b",2);S.poly([[285,95],[375,95],[330,160]],ty==="p"?"#fff":"#eee","#8a97a0");S.poly([[270,230],[270,320],[390,320],[390,230]],null,"#16252b",3);S.rect(273,270,114,48,liq);S.circ(330,225+((t*60)%40),3,"#3b82c4");S.txt("residue",420,120,12,"#3d5560");S.txt("filtrate",420,300,12,"#3d5560")}
-    else if(st===1&&ty==="a"){S.poly([[250,120],[250,300],[410,300],[410,120]],null,"#16252b",3);S.rect(253,180,154,118,"#e4f1f8");S.rect(322,20,16,150,"#fff","#16252b",2);S.txt("no indicator this time",330,335,12,"#3d5560","center")}
+    if(st===0){S.beaker(250,120,160,180,{level:.66,liquid:liq,alpha:.6});if(ty==="a"){S.rect(322,20,16,150,"#fff","#16252b",2);S.rect(323,60,14,108,"#cfe3f5")}else if(ty==="p"){for(let i=0;i<30;i++)S.circ(260+((i*37)%140),200+((i*53+t*20)%90),3,"#fff","#8a97a0")}else{for(let i=0;i<6;i++)S.rect(280+i*18,285-((i*5)%10),10,10,blue?"#2f7a3a":"#8a97a0");if(ty!=="b")for(let i=0;i<8;i++)S.circ(270+i*16,280-((t*40+i*29)%95),3,null,"#3b82c4")}S.txt(ty==="m"?"bubbles of hydrogen":ty==="c"?"bubbles of carbon dioxide":"",330,110,12,"#3d5560","center")}
+    else if((st===1&&ty!=="a")||(ty!=="p"&&ty!=="a"&&st===4)||(ty==="a"&&st===3)){S.poly([[270,90],[390,90],[340,170],[340,210],[320,210],[320,170]],"#fff","#16252b",2);S.poly([[285,95],[375,95],[330,160]],ty==="p"?"#fff":"#eee","#8a97a0");S.beaker(270,230,120,90,{level:.5,liquid:liq,alpha:.6});S.circ(330,225+((t*60)%40),3,"#3b82c4");S.txt("residue",420,120,12,"#3d5560");S.txt("filtrate",420,300,12,"#3d5560")}
+    else if(st===1&&ty==="a"){S.beaker(250,120,160,180,{level:.66,liquid:"#e4f1f8",alpha:.6});S.rect(322,20,16,150,"#fff","#16252b",2);S.txt("no indicator this time",330,335,12,"#3d5560","center")}
     else if(st===2&&ty==="p"){S.poly([[270,90],[390,90],[340,170],[340,210],[320,210],[320,170]],"#fff","#16252b",2);S.arrow(330,40,330,85,"#3b82c4",3);S.txt("distilled water",330,32,12,"#3b82c4","center")}
-    else if(st===2||(st===3&&ty==="p")){S.g.beginPath();S.g.ellipse(330,200,90,26,0,0,Math.PI);S.g.strokeStyle="#16252b";S.g.lineWidth=3;S.g.stroke();S.g.fillStyle=liq;S.g.fill();S.ln(240,200,420,200,"#16252b",3);for(let i=0;i<4;i++)S.ln(290+i*26,180-((t*30+i*9)%40),296+i*26,160-((t*30+i*9)%40),"#9bb",2);S.poly([[300,330],[330,250],[360,330]],"#f3b35a","#d9482b");S.txt(ty==="p"?"warm gently to dry":"evaporating basin: heat until crystals start to form",330,360,12,"#3d5560","center")}
+    else if(st===2||(st===3&&ty==="p")){S.g.beginPath();S.g.ellipse(330,200,90,26,0,0,Math.PI);S.g.strokeStyle="#16252b";S.g.lineWidth=3;S.g.stroke();S.g.fillStyle=liq;S.g.fill();S.ln(240,200,420,200,"#16252b",3);for(let i=0;i<4;i++)S.ln(290+i*26,180-((t*30+i*9)%40),296+i*26,160-((t*30+i*9)%40),"#9bb",2);S.tripod(330,228,150,70);S.bunsen(330,352,{flame:"blue"});S.txt(ty==="p"?"warm gently to dry":"evaporating basin: heat until crystals start to form",330,360,12,"#3d5560","center")}
     else{S.g.beginPath();S.g.ellipse(330,220,100,28,0,0,Math.PI);S.g.strokeStyle="#16252b";S.g.lineWidth=3;S.g.stroke();S.ln(230,220,430,220,"#16252b",3);for(let i=0;i<9;i++)S.poly([[280+i*12,236],[286+i*12,226],[292+i*12,236],[286+i*12,244]],blue?"#3b82c4":"#fff","#16252b",1);S.txt("crystals of "+salt.toLowerCase(),330,290,13,"#0a6c74","center",1)}
     S.txt(`Step ${st+1} of 5`,40,40,16,"#0a6c74","left",1);S.txt("Salt: "+salt,460,40,16,"#0a6c74","left",1);
     S.out(insol&&ty!=="p"?`Careful: ${salt.toLowerCase()} is only slightly soluble, so it coats the solid and the reaction stops. Choose a different acid.`:`<b>${steps[st]}</b> ${ty==="p"?"Method: precipitation (the salt is insoluble).":ty==="a"?"Method: titration (both reactants are soluble, so you cannot see when to stop without an indicator).":"Method: excess insoluble solid, then filter. Products: "+salt.toLowerCase()+" and "+r[3]+"."}`)});
@@ -30300,15 +30429,15 @@ SIM("groups","Group I and Group VII trends",{chem:["8.2","8.3"]},"Drop alkali me
   S.group("Group VII");const Hx=S.select("Halogen solution added",Object.keys(HAL).map(k=>[k,HAL[k][0]+" water"])),Hy=S.select("Halide solution in the tube",[["Cl","Potassium chloride"],["Br","Potassium bromide"],["I","Potassium iodide"]],"Br");
   let t0=0,run=false;El.on=Mode.on=()=>{run=false;t0=0};
   S.loop((dt,t)=>{S.clear();if(Mode.v==="1"){const e=G1[El.v],dur=Sz.v*6/e[4];if(run)t0+=dt;const p=Math.min(1,t0/dur),act=run&&p<1;
-      S.poly([[90,150],[90,330],[430,330],[430,150]],null,"#16252b",3);S.rect(93,190,334,138,ind.v?`rgb(${Math.round(120-p*40)},${Math.round(200-p*110)},${Math.round(140+p*60)})`:"#dff1f6");
+      S.beaker(90,150,340,180,{level:.78,liquid:ind.v?S.hex(`rgb(${Math.round(120-p*40)},${Math.round(200-p*110)},${Math.round(140+p*60)})`):"#cfe6f5",alpha:ind.v?.7:.5});
       if(run&&p<1){const x=260+Math.sin(t*e[4]*2)*90*Math.min(1,e[4]/2),r=(4+Sz.v*3)*(1-p*.8);S.circ(x,188,r,"#c9ced2","#16252b");for(let i=0;i<e[4]*3;i++)S.circ(x+S.rnd(-20,20),186-S.rnd(0,30),2.5,null,"#3b82c4");
         if(e[4]>3){S.poly([[x-10,180],[x,180-20*e[4]/2-S.rnd(0,10)],[x+10,180]],{K:"#c8a2e8",Rb:"#d98ac0",Cs:"#8a8ae8"}[El.v]||"#f3b35a")}}
       else if(!run)S.circ(260,120,4+Sz.v*3,"#c9ced2","#16252b");
       const ks=Object.keys(G1);ks.forEach((k,i)=>{const d=G1[k];S.txt(k,478,95+i*52,14,k===El.v?"#0a6c74":"#16252b","left",k===El.v);S.rect(505,82+i*52,d[1]*.55,10,"#d9482b");S.txt("m.p. "+d[1]+" °C",505+d[1]*.55+5,91+i*52,10);S.rect(505,96+i*52,d[4]*17,10,"#3b82c4");S.txt("reactivity",505+d[4]*17+5,105+i*52,10)});
       S.txt("Down the group →",478,60,12,"#3d5560");
       S.out(`<b>${e[0]}</b> ${e[5]}. 2${El.v} + 2H₂O → 2${El.v}OH + H₂. ${p>=1?"The solution is now alkaline (the indicator is purple).":""} Down Group I, reactivity increases, melting point decreases and density generally increases, because the outer electron is further from the nucleus and is lost more easily.`)}
-    else{const x=HAL[Hx.v],y=HAL[Hy.v],react=x[3]>y[3],prod=react?y:x;S.txt("halogen water added",250,60,13,"#3d5560","center");S.rect(232,70,36,60,x[2],"#16252b",2);S.arrow(250,135,250,165,"#16252b",2);
-      S.poly([[210,170],[210,330],[290,330],[290,170]],null,"#16252b",3);S.rect(213,220,74,108,react?HAL[Hy.v][2]:x[2]);S.txt(react?HAL[Hy.v][1]+" colour appears":"no colour change (stays "+x[1]+")",250,356,13,react?"#0a6c74":"#3d5560","center",1);
+    else{const x=HAL[Hx.v],y=HAL[Hy.v],react=x[3]>y[3],prod=react?y:x;S.txt("halogen water added",250,60,13,"#3d5560","center");S.tube(236,68,28,70,{level:.8,liquid:x[2]});S.arrow(250,142,250,165,"#52606d",2);
+      S.tube(214,170,72,170,{level:.62,liquid:react?HAL[Hy.v][2]:x[2]});S.txt(react?HAL[Hy.v][1]+" colour appears":"no colour change (stays "+x[1]+")",250,356,13,react?"#0a6c74":"#3d5560","center",1);
       S.txt("Displacement grid (✓ = reaction)",400,70,13,"#0a6c74","left",1);["KCl","KBr","KI"].forEach((h,j)=>S.txt(h,520+j*55,100,13,null,"center",1));Object.keys(HAL).forEach((k,i)=>{S.txt(HAL[k][0],400,130+i*34,13);["Cl","Br","I"].forEach((h,j)=>{const ok=HAL[k][3]>HAL[h][3];S.rect(495+j*55,112+i*34,50,28,k===Hx.v&&h===Hy.v?"#fde68a":"#fff","#16252b");S.txt(k===h?"–":ok?"✓":"✗",520+j*55,132+i*34,16,ok?"#2f9e63":"#d9482b","center",1)})});
       S.txt("Reactivity decreases down Group VII",400,250,13,"#3d5560");S.txt("Cl₂ > Br₂ > I₂",400,272,16,null,"left",1);
       S.out(Hx.v===Hy.v?"The halogen and the halide are the same element, so nothing happens.":react?`<b>${x[0]} displaces ${y[0].toLowerCase()}</b> because it is more reactive: ${Hx.v}₂ + 2K${Hy.v} → 2K${Hx.v} + ${Hy.v}₂. The ${y[0].toLowerCase()} formed gives the ${y[1]} colour.`:`No reaction: ${x[0].toLowerCase()} is less reactive than ${y[0].toLowerCase()}, so it cannot displace it.`)}});
@@ -30320,8 +30449,11 @@ SIM("reactivity","Reactivity series: displacement reactions",{chem:["9.2"]},"Dip
   const SO={Mg:["Magnesium sulfate","#eef3f5"],Zn:["Zinc sulfate","#eef3f5"],Fe:["Iron(II) sulfate","#c9e3c0"],Cu:["Copper(II) sulfate","#7fb3e6"],Ag:["Silver nitrate","#eef3f5"]};
   const M=S.select("Metal strip",Object.keys(MT).map(k=>[k,MT[k][0]]),"Zn"),L=S.select("Salt solution",Object.keys(SO).map(k=>[k,SO[k][0]]),"Cu"),C=S.slider("Concentration of solution",0.2,2,1,0.2," mol/dm³");let p=0;M.on=L.on=()=>{p=0};S.button("Dip the metal again",()=>{p=0});
   S.loop(dt=>{const m=MT[M.v],l=MT[L.v],react=m[1]>l[1],diff=m[1]-l[1];if(react)p=Math.min(1,p+dt*.12*diff*C.v);S.clear();
-    S.poly([[150,120],[150,330],[330,330],[330,120]],null,"#16252b",3);const mix=(a,b,k)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return"rgb("+A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(",")+")"};
-    S.rect(153,170,174,158,react?mix(SO[L.v][1],SO[M.v][1],p):SO[L.v][1]);S.rect(225,60,30,230,m[2],"#16252b",2);if(react&&p>0){S.g.globalAlpha=p;S.rect(223,172,34,118,l[2],"#16252b",1);S.g.globalAlpha=1}
+    const mix=(a,b,k)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return"rgb("+A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(",")+")"};
+    S.beaker(150,120,180,210,{level:.75,liquid:S.hex(react?mix(SO[L.v][1],SO[M.v][1],p):SO[L.v][1]),alpha:.6});
+    S.rrect(226,58,28,232,3,S.grad(226,0,254,0,[[0,SH(m[2],-.3)],[.45,SH(m[2],.4)],[1,SH(m[2],-.35)]]),SH(m[2],-.5),1);
+    if(react&&p>0){S.g.globalAlpha=p;for(let i=0;i<26;i++){const yy=176+(i*37)%112,xx=i%2?222:250;S.circ(xx+(i*7)%8,yy,3+(i%3),l[2],null)}S.g.globalAlpha=1}
+    S.rrect(300,50,8,230,4,"#fff","#9aa5ad",1);S.circ(304,284,7,"#d9482b",null);S.rect(302,200,4,84,"#d9482b");
     S.txt("thermometer: +"+(react?(p*diff*4*C.v).toFixed(1):"0.0")+" °C",240,360,13,"#d9482b","center",1);
     S.txt("Reactivity series",430,60,14,"#0a6c74","left",1);["K","Na","Ca","Mg","Al","(C)","Zn","Fe","(H)","Cu","Ag","Au"].forEach((k,i)=>{const hl=k===M.v||k===L.v;S.txt(k,440,84+i*22,14,hl?"#d9482b":"#16252b","left",hl);if(k===M.v)S.txt("← metal",480,84+i*22,12,"#d9482b");if(k===L.v)S.txt("← in the solution",480,84+i*22,12,"#d9482b")});S.arrow(660,300,660,80,"#3d5560",2);S.txt("more reactive",652,200,11,"#3d5560","right");
     const n=M.v==="Ag"||L.v==="Ag"?(L.v==="Ag"?[1,2]:[2,1]):[1,1];
@@ -30396,8 +30528,9 @@ SIM("iontests","Identify the unknown: tests for ions",{chem:["12.5","12.6","12.7
   S.group("Tests for cations");T("Add a few drops of NaOH(aq)",()=>{vis.c=CAT[cat][2];return CAT[cat][0].split(",")[0]});T("Add excess NaOH(aq)",()=>{vis.c=/dissolves/.test(CAT[cat][0])?null:CAT[cat][2];return CAT[cat][0]});T("Add excess NH₃(aq)",()=>{vis.c=cat==="Cu²⁺"?"sol":CAT[cat][3];return CAT[cat][1]});T("Flame test",()=>{vis.flame=FL[CAT[cat][4]];return CAT[cat][4]==="no colour"?"no distinctive colour":CAT[cat][4]+" flame"});
   S.group("Tests for anions");T("Add dilute nitric acid, then AgNO₃(aq)",()=>{vis.c=AN[an][2];return AN[an][1]});T("Add dilute nitric acid, then Ba(NO₃)₂(aq)",()=>{vis.c=/white/.test(AN[an][3])?"#fff":null;return AN[an][3]});T("Add dilute acid",()=>AN[an][4]);T("Add Al foil + NaOH and warm",()=>an==="NO₃⁻"||cat==="NH₄⁺"?"ammonia gas: damp red litmus turns blue":"no ammonia");
   S.group("Answer");S.button("Reveal the salt",()=>{shown=true});S.button("New unknown",pick);
-  S.loop((dt,t)=>{S.clear();S.poly([[110,90],[110,300],[190,300],[190,90]],null,"#16252b",3);S.rect(113,170,74,128,vis.c==="sol"?"#3558b0":CAT[cat][6]);if(vis.c&&vis.c!=="sol"){S.rect(113,250,74,48,vis.c,"#8a97a0",1);S.txt("precipitate",150,322,11,"#3d5560","center")}
-    S.txt("unknown solution",150,80,12,"#3d5560","center");S.rect(230,250,24,60,"#8a97a0","#16252b");if(vis.flame!==undefined&&vis.flame!==null||log.some(l=>l[0]==="Flame test")){S.poly([[224,250],[242,170+Math.sin(t*9)*8],[260,250]],vis.flame||"#9fc4ee","#16252b",1);S.txt("flame",242,330,11,"#3d5560","center")}
+  S.loop((dt,t)=>{S.clear();S.tube(120,90,62,230,{level:.6,liquid:vis.c==="sol"?"#3558b0":CAT[cat][6],alpha:.7,inside:()=>{if(vis.c&&vis.c!=="sol"){for(let i=0;i<70;i++){const k=(i*.618)%1;S.circ(124+k*54,318-((i*13)%44)-Math.abs(Math.sin(i))*6,2.6+k*1.6,vis.c==="#fff"?"#f4f6f8":vis.c,null)}}}});
+    if(vis.c&&vis.c!=="sol")S.txt("precipitate",150,346,11,"#3d5560","center");
+    S.txt("unknown solution",150,80,12,"#3d5560","center");const flamed=log.some(l=>l[0]==="Flame test");S.bunsen(242,330,flamed?(vis.flame?{color:vis.flame}:{flame:"blue"}):{});if(flamed)S.txt("flame",242,348,11,"#3d5560","center");
     S.txt("Observations",300,60,15,"#0a6c74","left",1);log.forEach((l,i)=>{S.txt(l[0]+":",300,84+i*38,12,"#3d5560");S.txt(l[1].length>62?l[1].slice(0,62)+"…":l[1],300,100+i*38,13,null,"left",1)});
     if(!log.length)S.txt("Choose a test from the panel.",300,90,13,"#3d5560");
     S.out(shown?`The salt is <b>${CAT[cat][5].toLowerCase()} ${AN[an][0]}</b> (${cat} and ${an}).`:"Use the observations to identify the cation and the anion, then press Reveal the salt to check.")});
@@ -30452,7 +30585,16 @@ SIM("digestion","Digestion along the alimentary canal",{bio:["7.2","7.3"]},"Send
     for(let q=p-dp;q<p-1e-9;q+=.5){const oo=ORG.find(x=>q>=x[1]&&q<x[2])||ORG[5],h=Math.min(.5,p-q);
       if(oo[0]==="Mouth")st-=st*.02*h*sa*tf*(Chew.v/10+.3);if(oo[0]==="Stomach")pr-=pr*.035*h*tf*sa*Math.max(0,1-Math.abs(Acid.v-2)/3);
       if(oo[0]==="Duodenum"||oo[0]==="Ileum"){const pj=Panc.v?1:.1;st-=st*.07*h*tf*pj;pr-=pr*.07*h*tf*pj;fa-=fa*.07*h*tf*pj*(Bile.v?1:.25)}if(oo[0]==="Ileum")ab=Math.min(1,ab+.05*h)}
-    S.clear();const gx=q=>60+q*4.6;S.rrect(60,60,460,60,30,"#f6d6cc","#16252b",2);ORG.forEach(x=>{S.ln(gx(x[1]),60,gx(x[1]),120,"#b98",1);S.txt(x[0],gx((x[1]+Math.min(100,x[2]))/2),50,11,x===o?"#0a6c74":"#3d5560","center",x===o)});S.circ(gx(p),90,14,"#c9a227","#16252b",2);
+    S.clear();const gx=q=>60+q*4.6,g=S.g;
+    /* the gut drawn with its real shape along one line: narrow oesophagus, wide stomach, folded small intestine, pouched colon */
+    const hw=q=>q<4?22:q<12?18-(q-4)*.4:q<22?9:q<45?9+Math.sin((q-22)/23*Math.PI)*26:q<70?12:q<92?10+Math.sin(q*2.2)*1.6:18+Math.abs(Math.sin(q*1.9))*4;
+    const top=[],bot=[];for(let q=0;q<=100;q+=.5){top.push([gx(q),90-hw(q)]);bot.push([gx(q),90+hw(q)])}
+    g.beginPath();top.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));bot.reverse().forEach(p=>g.lineTo(p[0],p[1]));g.closePath();
+    g.fillStyle=S.grad(0,50,0,130,[[0,"#f0b6a8"],[.45,"#f8d3c8"],[1,"#d98d7d"]]);g.fill();g.strokeStyle="#a85d4f";g.lineWidth=1.8;g.stroke();
+    for(let q=72;q<92;q+=1.2)S.ln(gx(q),90-hw(q)+2,gx(q),90+hw(q)-2,"rgba(168,93,79,.35)",1);for(let q=93;q<100;q+=2.2)S.ln(gx(q),90-hw(q)+1,gx(q),90+hw(q)-1,"rgba(168,93,79,.55)",1.2);
+    S.ell(gx(1),90,6,16,"#c0655a",null);
+    ORG.forEach(x=>{S.txt(x[0],gx((x[1]+Math.min(100,x[2]))/2),x[0]==="Stomach"?44:54,11,x===o?"#0a6c74":"#3d5560","center",x===o)});
+    S.circ(gx(p),90,Math.min(13,hw(p)-2),"#c9a227","#7a5f12",1.2);
     const m0={mix:[1,1,1],st:[1,.15,.05],pr:[.05,1,.15],fa:[0,.05,1]}[Meal.v];[["Starch",st,m0[0],"#e9c46a","glucose"],["Protein",pr,m0[1],"#e2776b","amino acids"],["Fat",fa,m0[2],"#f3e08a","fatty acids + glycerol"]].forEach((b,i)=>{const x=70+i*150;S.bar(x,170,40,150,b[1],b[3],b[0]+" left");S.bar(x+55,170,40,150,Math.max(0,b[2]-b[1]),"#8fd19e","digested");S.txt("→ "+b[4],x+48,350,11,"#3d5560","center")});
     S.bar(560,170,50,150,ab*Math.max(0,(m0[0]-st)+(m0[1]-pr)+(m0[2]-fa))/Math.max(.01,m0[0]+m0[1]+m0[2]),"#3b82c4","absorbed into blood");S.txt("pH here: "+(o[0]==="Stomach"?Acid.v:o[0]==="Mouth"?"7":"about 8"),560,90,13,"#0a6c74","left",1);
     S.out(`<b>${o[0]}</b>: ${o[3]} ${o[0]==="Stomach"&&Acid.v>4?"<br>The stomach is not acidic enough: pepsin works slowly.":""}${(o[0]==="Duodenum"||o[0]==="Ileum")&&!Bile.v?"<br>Without bile, fat stays in large drops with a small surface area, so lipase works slowly.":""}${T.v>40?"<br>A high fever starts to denature the enzymes.":""}`)});
@@ -30500,8 +30642,18 @@ SIM("breathing","Breathing: lung volumes and exercise",{bio:["11.1","11.2"],alev
     let v=2.4+tv/2-Math.cos(ph)*tv/2;if(deep>0){deep-=dt*.25;const k=Math.sin((1-deep)*Math.PI);v=2.4+k*(deep>.5?3.1:-1.2)*(deep>.5?1:1)+ (deep<=.5?0:0);if(deep<=.5)v=2.4-Math.sin((.5-deep)*2*Math.PI)*1.2}
     if(dt){pts.push([t,v]);if(pts.length>700)pts.shift()}S.clear();const x0=pts.length?pts[0][0]:0;
     S.plot({x:60,y:30,w:400,h:300},{xmin:x0,xmax:Math.max(x0+30,t),ymin:0,ymax:6,xl:"Time / s",yl:"Volume of air in lungs / dm³"},[{pts},{f:()=>1.2,c:"#9bb",dash:[4,4],w:1}]);S.txt("residual volume",70,30+300-1.2/6*300-4,10,"#3d5560");
-    const k=(v-1.2)/4.3,cx=590,cy=170;S.poly([[cx-80,cy-90],[cx+80,cy-90],[cx+95+k*10,cy+70],[cx-95-k*10,cy+70]],"#fdf3e3","#16252b",2);S.ell(cx-36,cy-10,26+k*12,50+k*20,"#f2a8a0","#16252b",2);S.ell(cx+36,cy-10,26+k*12,50+k*20,"#f2a8a0","#16252b",2);S.rect(cx-5,cy-100,10,36,"#cfe3f5","#16252b");
-    S.g.beginPath();S.g.moveTo(cx-95,cy+70);S.g.quadraticCurveTo(cx,cy+70-36+k*40,cx+95,cy+70);S.g.strokeStyle="#b0589e";S.g.lineWidth=6;S.g.stroke();S.txt("diaphragm "+(Math.sin(ph)>0?"contracts (flattens)":"relaxes (domes)"),cx,cy+100,11,"#b0589e","center");
+    const k=Math.max(0,Math.min(1.2,(v-1.2)/4.3)),cx=590,cy=160,g=S.g;
+    /* chest: skin outline, ribs that swing up and out, lungs, trachea and bronchi, diaphragm */
+    const ex=k*10;g.beginPath();g.moveTo(cx-60,cy-110);g.bezierCurveTo(cx-100-ex,cy-80,cx-112-ex,cy+20,cx-104-ex,cy+80);g.lineTo(cx+104+ex,cy+80);g.bezierCurveTo(cx+112+ex,cy+20,cx+100+ex,cy-80,cx+60,cy-110);g.closePath();
+    g.fillStyle=S.grad(0,cy-110,0,cy+80,[[0,"#f6e2cf"],[1,"#ecd0b6"]]);g.fill();g.strokeStyle="#c9a487";g.lineWidth=2;g.stroke();
+    const dome=cy+78-36+k*34;
+    const lung=(sx)=>{g.beginPath();const w=40+k*12,top=cy-92,bot=dome+6;g.moveTo(cx+sx*12,top+14);g.bezierCurveTo(cx+sx*(w+22),top-6,cx+sx*(w+30),bot-40,cx+sx*(w+26),bot);g.quadraticCurveTo(cx+sx*(w/2),bot+8,cx+sx*10,bot-6);g.bezierCurveTo(cx+sx*20,cy,cx+sx*8,cy-40,cx+sx*12,top+14);g.closePath();
+      g.fillStyle=S.grad(cx+sx*10,0,cx+sx*(w+28),0,[[0,"#f7b7b0"],[.6,"#ec8f88"],[1,"#d9756e"]]);g.fill();g.strokeStyle="#b75c56";g.lineWidth=1.6;g.stroke()};
+    lung(-1);lung(1);
+    S.vessel([[cx,cy-128],[cx,cy-62]],9,"#d8e3ea");S.vessel([[cx,cy-64],[cx-22,cy-42],[cx-34,cy-20]],6,"#d8e3ea");S.vessel([[cx,cy-64],[cx+22,cy-42],[cx+34,cy-20]],6,"#d8e3ea");
+    for(let i=0;i<6;i++){const y=cy-84+i*26-k*6*(1-i/8),sp=52+i*7+ex*.6;[-1,1].forEach(sd=>{g.beginPath();g.moveTo(cx+sd*8,y);g.quadraticCurveTo(cx+sd*sp,y-14+k*4,cx+sd*(sp+18),y+18-k*8);g.strokeStyle="rgba(235,226,205,.95)";g.lineWidth=6;g.lineCap="round";g.stroke();g.strokeStyle="rgba(150,130,100,.6)";g.lineWidth=1;g.stroke()})}
+    g.lineCap="butt";S.rrect(cx-6,cy-96,12,156,5,"rgba(235,226,205,.95)","rgba(150,130,100,.6)",1);
+    g.beginPath();g.moveTo(cx-104-ex,cy+80);g.quadraticCurveTo(cx,dome-34,cx+104+ex,cy+80);g.strokeStyle="#a4493f";g.lineWidth=7;g.stroke();S.txt("diaphragm "+(Math.sin(ph)>0?"contracts (flattens)":"relaxes (domes)"),cx,cy+100,11,"#a4493f","center");
     if(tab.v){[["Gas","In","Out"],["oxygen","21%","16%"],["carbon dioxide","0.04%","4%"],["nitrogen","78%","78%"],["water vapour","varies","saturated"]].forEach((r,i)=>r.forEach((c,j)=>S.txt(c,480+[0,110,160][j],300+i*17,12,i?"#16252b":"#0a6c74","left",!i)))}
     else{S.txt(`Breathing rate: ${rate.toFixed(0)} breaths per minute`,480,300,13);S.txt(`Tidal volume: ${tv.toFixed(2)} dm³`,480,320,13);S.txt(`Ventilation: ${(rate*tv).toFixed(1)} dm³ per minute`,480,340,13,"#0a6c74","left",1);S.txt("Vital capacity: about "+(fit?"5.2":"4.3")+" dm³",480,360,13)}
     S.out(deep>0?"A maximum breath in followed by a maximum breath out shows the <b>vital capacity</b>. Some air (the residual volume) always stays in the lungs.":drive>.5?"More carbon dioxide in the blood lowers its pH. The brain detects this and increases the <b>rate and depth</b> of breathing, which removes carbon dioxide faster and supplies more oxygen.":"At rest: quiet breathing with a small tidal volume. Internal intercostal muscles and the diaphragm relax to breathe out.")});
@@ -30548,13 +30700,27 @@ SIM("eye","The eye: focusing and the pupil reflex",{bio:["14.2"]},"Move an objec
   S.group("Object and light");const Dst=S.slider("Distance of the object",0.2,10,5,0.2," m"),Lt=S.slider("Light intensity",0,100,50,5," %");S.group("Eye");const acc=S.check("Eye focuses automatically (accommodation)",true),Pow=S.slider("Lens thickness",0,10,3,1),Def=S.select("Eye condition",[["n","Normal"],["s","Short sight (eyeball too long)"],["l","Long sight (eyeball too short)"]]),Cor=S.check("Wear a correcting lens",false);
   S.loop(()=>{const need=Math.min(10,2/Dst.v),shift={n:0,s:2.2,l:-2.2}[Def.v],cor=Cor.v?-shift:0;if(acc.v)Pow.set(Math.max(0,Math.min(10,Math.round(need-(Def.v==="l"?shift:0)*0+ (Def.v==="l"?2.2:0)*(Cor.v?0:1)))));
     const err=(Pow.v-need)+shift+cor,fx=560-err*26,R=110,cx=470,cy=190,ex=Def.v==="s"?30:Def.v==="l"?-26:0;S.clear();
-    S.ell(cx+ex/2,cy,R+ex/2,R,"#fff","#16252b",3);S.g.beginPath();S.g.arc(cx+ex/2,cy,R-6,-1.1,1.1);S.g.strokeStyle="#e9b0a0";S.g.lineWidth=6;S.g.stroke();S.txt("retina",cx+R+ex+8,cy-60,11,"#b0589e");
-    const lw=10+Pow.v*2.6;S.ell(cx-R+26,cy,lw,44,"#cfe8f7","#16252b",2);S.txt("lens",cx-R+26,cy-52,11,"#3d5560","center");S.ln(cx-R+26,cy-44,cx-R+18,cy-74,"#8a97a0",2);S.ln(cx-R+26,cy+44,cx-R+18,cy+74,"#8a97a0",2);S.rect(cx-R+6,cy-88,20,14,"#e2776b","#16252b");S.rect(cx-R+6,cy+74,20,14,"#e2776b","#16252b");S.txt("ciliary muscle",cx-R-4,cy-94,10,"#3d5560","right");
+    const g=S.g,ecx=cx+ex/2,erx=R+ex/2;
+    /* eyeball: sclera, choroid, retina, vitreous humour, optic nerve, cornea, iris, lens, ciliary body and suspensory ligaments */
+    S.vessel([[ecx+erx-8,cy+18],[ecx+erx+30,cy+30],[ecx+erx+64,cy+26]],18,"#e8c27a");S.txt("optic nerve",ecx+erx+52,cy+56,10,"#52606d","center");
+    S.ell(ecx,cy,erx,R,S.grad(ecx,cy-R,ecx,cy+R,[[0,"#ffffff"],[1,"#e8edf1"]]),"#b8c2ca",3);
+    S.ell(ecx,cy,erx-5,R-5,null,"#7a3b36",3);
+    S.ell(ecx,cy,erx-9,R-9,S.grad(ecx-erx,cy,ecx+erx,cy,[[0,"rgba(235,246,252,.9)"],[1,"rgba(214,232,242,.95)"]]),null);
+    g.beginPath();g.arc(ecx,cy,R-9,-1.15,1.15);g.strokeStyle="#e9a48f";g.lineWidth=6;g.stroke();S.circ(ecx+erx-10,cy,4,"#c9702f",null);S.txt("retina",cx+R+ex+8,cy-60,11,"#b0589e");S.txt("fovea",ecx+erx-14,cy-10,9,"#8a4a2f","right");
+    g.beginPath();g.ellipse(cx-R+6,cy,22,52,0,Math.PI/2,Math.PI*1.5);g.fillStyle="rgba(210,236,250,.7)";g.fill();g.strokeStyle="#8fb4c8";g.lineWidth=2;g.stroke();S.txt("cornea",cx-R-20,cy+70,10,"#52606d","center");
+    const lw=10+Pow.v*2.6,lx=cx-R+26;
+    [-1,1].forEach(sd=>{S.rrect(lx-10,cy+sd*64-(sd<0?22:0),20,22,6,S.grad(lx-10,0,lx+10,0,[[0,"#b9544a"],[1,"#d8786c"]]),"#8a3a32",1);S.ln(lx,cy+sd*44,lx-2,cy+sd*62,"#9aa5ad",1.6);S.ln(lx+4,cy+sd*42,lx+2,cy+sd*62,"#9aa5ad",1.2)});
+    S.ell(lx,cy,lw,44,S.grad(lx-lw,cy-44,lx+lw,cy+44,[[0,"rgba(255,255,255,.95)"],[.5,"rgba(200,228,246,.9)"],[1,"rgba(160,200,228,.9)"]]),"#7fa6bf",1.6);
+    const pr0=8+(100-Lt.v)*.2;[-1,1].forEach(sd=>{S.rrect(lx-18,sd<0?cy-50:cy+pr0*1.2,6,sd<0?50-pr0*1.2:50-pr0*1.2,2,"#6b8fb5",null)});
+    S.txt("lens",lx,cy-52+ (lw>30?-6:0),11,"#3d5560","center");S.txt("ciliary muscle",cx-R-4,cy-94,10,"#3d5560","right");S.txt("iris",lx-24,cy-56,10,"#52606d","right");
     const ox=40+Math.min(1,(10-Dst.v)/10)*170;S.arrow(ox,cy+40,ox,cy-40,"#2f9e63",4);S.txt("object "+Dst.v+" m away",ox,cy+58,11,"#3d5560","center");
     if(Cor.v&&Def.v!=="n"){const lx=cx-R-34;if(Def.v==="s")S.poly([[lx-8,cy-50],[lx+8,cy-50],[lx+3,cy],[lx+8,cy+50],[lx-8,cy+50],[lx-3,cy]],"#cfe8f7","#16252b",1.5);else S.ell(lx,cy,8,50,"#cfe8f7","#16252b",1.5);S.txt(Def.v==="s"?"diverging lens":"converging lens",lx,cy+72,10,"#3d5560","center")}
     const rx=cx+R+ex-6;[-34,34].forEach(dy=>{S.ln(ox,cy-40,cx-R+26,cy+dy,"#e9b500",1.5);S.ln(cx-R+26,cy+dy,Math.min(rx,fx+(rx-fx)*0),cy+dy*(1-(Math.min(rx,fx)-(cx-R+26))/(fx-(cx-R+26))),"#e9b500",1.5);if(fx<rx)S.ln(fx,cy,rx,cy-dy*(rx-fx)/(fx-(cx-R+26)),"#e9b500",1.5)});
     S.circ(Math.min(fx,rx+40),cy,5,"#d9482b");const sharp=Math.abs(err)<.6;S.txt(sharp?"image is SHARP on the retina":fx<rx?"focus is in front of the retina: BLURRED":"focus is behind the retina: BLURRED",cx,cy+R+34,14,sharp?"#2f9e63":"#d9482b","center",1);
-    const pr=8+(100-Lt.v)*.2;S.circ(120,90,46,"#fff","#16252b",2);S.circ(120,90,34,"#6b8fb5","#16252b",1.5);S.circ(120,90,pr,"#16252b");S.txt("front view: pupil",120,152,11,"#3d5560","center");
+    const pr=8+(100-Lt.v)*.2;S.ell(120,90,62,36,"#f3d9c4","#c9a487",1.5);S.circ(120,90,34,"#fbfcfd",null);
+    {const ir=S.g.createRadialGradient(120,90,pr,120,90,26);ir.addColorStop(0,"#3e6a8f");ir.addColorStop(.6,"#6b98bf");ir.addColorStop(1,"#2f4f6b");S.g.fillStyle=ir;S.g.beginPath();S.g.arc(120,90,26,0,7);S.g.fill();
+     for(let i=0;i<24;i++){const a=i/24*6.283;S.ln(120+Math.cos(a)*(pr+2),90+Math.sin(a)*(pr+2),120+Math.cos(a)*24,90+Math.sin(a)*24,"rgba(255,255,255,.18)",1)}}
+    S.circ(120,90,pr,"rgba(13,18,22,1)",null);S.circ(113,82,3,"rgba(255,255,255,.85)",null);S.txt("front view: pupil",120,152,11,"#3d5560","center");
     S.out(`${Dst.v<2?"Near object: ciliary muscles <b>contract</b>, suspensory ligaments slacken and the lens becomes <b>fatter</b>, refracting light more.":"Distant object: ciliary muscles <b>relax</b>, suspensory ligaments are pulled tight and the lens is <b>thin</b>."} ${Lt.v>60?"Bright light: circular muscles of the iris contract and the pupil becomes smaller to protect the retina.":Lt.v<40?"Dim light: radial muscles of the iris contract and the pupil widens to let in more light.":""} ${Def.v!=="n"&&!Cor.v?"<br>This eye cannot focus "+(Def.v==="s"?"distant":"near")+" objects without a correcting lens.":""}`)});
   S.challenge([["Describe the changes in the eye when you look up from a book to a distant hill.","Ciliary muscles relax, suspensory ligaments tighten, the lens is pulled thinner and refracts light less."],["Why is the pupil reflex described as a reflex?","It is fast, automatic and protective: the brain does not have to decide, and it stops bright light damaging the retina."],["Which type of lens corrects short sight?","A diverging (concave) lens, which spreads the rays so they focus further back, on the retina."]]);
   S.note("Untick automatic focusing and set the lens thickness yourself to get a sharp image.")});

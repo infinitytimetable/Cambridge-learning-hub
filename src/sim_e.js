@@ -7,15 +7,15 @@ SIM("groups","Group I and Group VII trends",{chem:["8.2","8.3"]},"Drop alkali me
   S.group("Group VII");const Hx=S.select("Halogen solution added",Object.keys(HAL).map(k=>[k,HAL[k][0]+" water"])),Hy=S.select("Halide solution in the tube",[["Cl","Potassium chloride"],["Br","Potassium bromide"],["I","Potassium iodide"]],"Br");
   let t0=0,run=false;El.on=Mode.on=()=>{run=false;t0=0};
   S.loop((dt,t)=>{S.clear();if(Mode.v==="1"){const e=G1[El.v],dur=Sz.v*6/e[4];if(run)t0+=dt;const p=Math.min(1,t0/dur),act=run&&p<1;
-      S.poly([[90,150],[90,330],[430,330],[430,150]],null,"#16252b",3);S.rect(93,190,334,138,ind.v?`rgb(${Math.round(120-p*40)},${Math.round(200-p*110)},${Math.round(140+p*60)})`:"#dff1f6");
+      S.beaker(90,150,340,180,{level:.78,liquid:ind.v?S.hex(`rgb(${Math.round(120-p*40)},${Math.round(200-p*110)},${Math.round(140+p*60)})`):"#cfe6f5",alpha:ind.v?.7:.5});
       if(run&&p<1){const x=260+Math.sin(t*e[4]*2)*90*Math.min(1,e[4]/2),r=(4+Sz.v*3)*(1-p*.8);S.circ(x,188,r,"#c9ced2","#16252b");for(let i=0;i<e[4]*3;i++)S.circ(x+S.rnd(-20,20),186-S.rnd(0,30),2.5,null,"#3b82c4");
         if(e[4]>3){S.poly([[x-10,180],[x,180-20*e[4]/2-S.rnd(0,10)],[x+10,180]],{K:"#c8a2e8",Rb:"#d98ac0",Cs:"#8a8ae8"}[El.v]||"#f3b35a")}}
       else if(!run)S.circ(260,120,4+Sz.v*3,"#c9ced2","#16252b");
       const ks=Object.keys(G1);ks.forEach((k,i)=>{const d=G1[k];S.txt(k,478,95+i*52,14,k===El.v?"#0a6c74":"#16252b","left",k===El.v);S.rect(505,82+i*52,d[1]*.55,10,"#d9482b");S.txt("m.p. "+d[1]+" °C",505+d[1]*.55+5,91+i*52,10);S.rect(505,96+i*52,d[4]*17,10,"#3b82c4");S.txt("reactivity",505+d[4]*17+5,105+i*52,10)});
       S.txt("Down the group →",478,60,12,"#3d5560");
       S.out(`<b>${e[0]}</b> ${e[5]}. 2${El.v} + 2H₂O → 2${El.v}OH + H₂. ${p>=1?"The solution is now alkaline (the indicator is purple).":""} Down Group I, reactivity increases, melting point decreases and density generally increases, because the outer electron is further from the nucleus and is lost more easily.`)}
-    else{const x=HAL[Hx.v],y=HAL[Hy.v],react=x[3]>y[3],prod=react?y:x;S.txt("halogen water added",250,60,13,"#3d5560","center");S.rect(232,70,36,60,x[2],"#16252b",2);S.arrow(250,135,250,165,"#16252b",2);
-      S.poly([[210,170],[210,330],[290,330],[290,170]],null,"#16252b",3);S.rect(213,220,74,108,react?HAL[Hy.v][2]:x[2]);S.txt(react?HAL[Hy.v][1]+" colour appears":"no colour change (stays "+x[1]+")",250,356,13,react?"#0a6c74":"#3d5560","center",1);
+    else{const x=HAL[Hx.v],y=HAL[Hy.v],react=x[3]>y[3],prod=react?y:x;S.txt("halogen water added",250,60,13,"#3d5560","center");S.tube(236,68,28,70,{level:.8,liquid:x[2]});S.arrow(250,142,250,165,"#52606d",2);
+      S.tube(214,170,72,170,{level:.62,liquid:react?HAL[Hy.v][2]:x[2]});S.txt(react?HAL[Hy.v][1]+" colour appears":"no colour change (stays "+x[1]+")",250,356,13,react?"#0a6c74":"#3d5560","center",1);
       S.txt("Displacement grid (✓ = reaction)",400,70,13,"#0a6c74","left",1);["KCl","KBr","KI"].forEach((h,j)=>S.txt(h,520+j*55,100,13,null,"center",1));Object.keys(HAL).forEach((k,i)=>{S.txt(HAL[k][0],400,130+i*34,13);["Cl","Br","I"].forEach((h,j)=>{const ok=HAL[k][3]>HAL[h][3];S.rect(495+j*55,112+i*34,50,28,k===Hx.v&&h===Hy.v?"#fde68a":"#fff","#16252b");S.txt(k===h?"–":ok?"✓":"✗",520+j*55,132+i*34,16,ok?"#2f9e63":"#d9482b","center",1)})});
       S.txt("Reactivity decreases down Group VII",400,250,13,"#3d5560");S.txt("Cl₂ > Br₂ > I₂",400,272,16,null,"left",1);
       S.out(Hx.v===Hy.v?"The halogen and the halide are the same element, so nothing happens.":react?`<b>${x[0]} displaces ${y[0].toLowerCase()}</b> because it is more reactive: ${Hx.v}₂ + 2K${Hy.v} → 2K${Hx.v} + ${Hy.v}₂. The ${y[0].toLowerCase()} formed gives the ${y[1]} colour.`:`No reaction: ${x[0].toLowerCase()} is less reactive than ${y[0].toLowerCase()}, so it cannot displace it.`)}});
@@ -27,8 +27,11 @@ SIM("reactivity","Reactivity series: displacement reactions",{chem:["9.2"]},"Dip
   const SO={Mg:["Magnesium sulfate","#eef3f5"],Zn:["Zinc sulfate","#eef3f5"],Fe:["Iron(II) sulfate","#c9e3c0"],Cu:["Copper(II) sulfate","#7fb3e6"],Ag:["Silver nitrate","#eef3f5"]};
   const M=S.select("Metal strip",Object.keys(MT).map(k=>[k,MT[k][0]]),"Zn"),L=S.select("Salt solution",Object.keys(SO).map(k=>[k,SO[k][0]]),"Cu"),C=S.slider("Concentration of solution",0.2,2,1,0.2," mol/dm³");let p=0;M.on=L.on=()=>{p=0};S.button("Dip the metal again",()=>{p=0});
   S.loop(dt=>{const m=MT[M.v],l=MT[L.v],react=m[1]>l[1],diff=m[1]-l[1];if(react)p=Math.min(1,p+dt*.12*diff*C.v);S.clear();
-    S.poly([[150,120],[150,330],[330,330],[330,120]],null,"#16252b",3);const mix=(a,b,k)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return"rgb("+A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(",")+")"};
-    S.rect(153,170,174,158,react?mix(SO[L.v][1],SO[M.v][1],p):SO[L.v][1]);S.rect(225,60,30,230,m[2],"#16252b",2);if(react&&p>0){S.g.globalAlpha=p;S.rect(223,172,34,118,l[2],"#16252b",1);S.g.globalAlpha=1}
+    const mix=(a,b,k)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return"rgb("+A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(",")+")"};
+    S.beaker(150,120,180,210,{level:.75,liquid:S.hex(react?mix(SO[L.v][1],SO[M.v][1],p):SO[L.v][1]),alpha:.6});
+    S.rrect(226,58,28,232,3,S.grad(226,0,254,0,[[0,SH(m[2],-.3)],[.45,SH(m[2],.4)],[1,SH(m[2],-.35)]]),SH(m[2],-.5),1);
+    if(react&&p>0){S.g.globalAlpha=p;for(let i=0;i<26;i++){const yy=176+(i*37)%112,xx=i%2?222:250;S.circ(xx+(i*7)%8,yy,3+(i%3),l[2],null)}S.g.globalAlpha=1}
+    S.rrect(300,50,8,230,4,"#fff","#9aa5ad",1);S.circ(304,284,7,"#d9482b",null);S.rect(302,200,4,84,"#d9482b");
     S.txt("thermometer: +"+(react?(p*diff*4*C.v).toFixed(1):"0.0")+" °C",240,360,13,"#d9482b","center",1);
     S.txt("Reactivity series",430,60,14,"#0a6c74","left",1);["K","Na","Ca","Mg","Al","(C)","Zn","Fe","(H)","Cu","Ag","Au"].forEach((k,i)=>{const hl=k===M.v||k===L.v;S.txt(k,440,84+i*22,14,hl?"#d9482b":"#16252b","left",hl);if(k===M.v)S.txt("← metal",480,84+i*22,12,"#d9482b");if(k===L.v)S.txt("← in the solution",480,84+i*22,12,"#d9482b")});S.arrow(660,300,660,80,"#3d5560",2);S.txt("more reactive",652,200,11,"#3d5560","right");
     const n=M.v==="Ag"||L.v==="Ag"?(L.v==="Ag"?[1,2]:[2,1]):[1,1];
@@ -103,8 +106,9 @@ SIM("iontests","Identify the unknown: tests for ions",{chem:["12.5","12.6","12.7
   S.group("Tests for cations");T("Add a few drops of NaOH(aq)",()=>{vis.c=CAT[cat][2];return CAT[cat][0].split(",")[0]});T("Add excess NaOH(aq)",()=>{vis.c=/dissolves/.test(CAT[cat][0])?null:CAT[cat][2];return CAT[cat][0]});T("Add excess NH₃(aq)",()=>{vis.c=cat==="Cu²⁺"?"sol":CAT[cat][3];return CAT[cat][1]});T("Flame test",()=>{vis.flame=FL[CAT[cat][4]];return CAT[cat][4]==="no colour"?"no distinctive colour":CAT[cat][4]+" flame"});
   S.group("Tests for anions");T("Add dilute nitric acid, then AgNO₃(aq)",()=>{vis.c=AN[an][2];return AN[an][1]});T("Add dilute nitric acid, then Ba(NO₃)₂(aq)",()=>{vis.c=/white/.test(AN[an][3])?"#fff":null;return AN[an][3]});T("Add dilute acid",()=>AN[an][4]);T("Add Al foil + NaOH and warm",()=>an==="NO₃⁻"||cat==="NH₄⁺"?"ammonia gas: damp red litmus turns blue":"no ammonia");
   S.group("Answer");S.button("Reveal the salt",()=>{shown=true});S.button("New unknown",pick);
-  S.loop((dt,t)=>{S.clear();S.poly([[110,90],[110,300],[190,300],[190,90]],null,"#16252b",3);S.rect(113,170,74,128,vis.c==="sol"?"#3558b0":CAT[cat][6]);if(vis.c&&vis.c!=="sol"){S.rect(113,250,74,48,vis.c,"#8a97a0",1);S.txt("precipitate",150,322,11,"#3d5560","center")}
-    S.txt("unknown solution",150,80,12,"#3d5560","center");S.rect(230,250,24,60,"#8a97a0","#16252b");if(vis.flame!==undefined&&vis.flame!==null||log.some(l=>l[0]==="Flame test")){S.poly([[224,250],[242,170+Math.sin(t*9)*8],[260,250]],vis.flame||"#9fc4ee","#16252b",1);S.txt("flame",242,330,11,"#3d5560","center")}
+  S.loop((dt,t)=>{S.clear();S.tube(120,90,62,230,{level:.6,liquid:vis.c==="sol"?"#3558b0":CAT[cat][6],alpha:.7,inside:()=>{if(vis.c&&vis.c!=="sol"){for(let i=0;i<70;i++){const k=(i*.618)%1;S.circ(124+k*54,318-((i*13)%44)-Math.abs(Math.sin(i))*6,2.6+k*1.6,vis.c==="#fff"?"#f4f6f8":vis.c,null)}}}});
+    if(vis.c&&vis.c!=="sol")S.txt("precipitate",150,346,11,"#3d5560","center");
+    S.txt("unknown solution",150,80,12,"#3d5560","center");const flamed=log.some(l=>l[0]==="Flame test");S.bunsen(242,330,flamed?(vis.flame?{color:vis.flame}:{flame:"blue"}):{});if(flamed)S.txt("flame",242,348,11,"#3d5560","center");
     S.txt("Observations",300,60,15,"#0a6c74","left",1);log.forEach((l,i)=>{S.txt(l[0]+":",300,84+i*38,12,"#3d5560");S.txt(l[1].length>62?l[1].slice(0,62)+"…":l[1],300,100+i*38,13,null,"left",1)});
     if(!log.length)S.txt("Choose a test from the panel.",300,90,13,"#3d5560");
     S.out(shown?`The salt is <b>${CAT[cat][5].toLowerCase()} ${AN[an][0]}</b> (${cat} and ${an}).`:"Use the observations to identify the cation and the anion, then press Reveal the salt to check.")});

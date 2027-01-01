@@ -27,9 +27,18 @@ SIM("enzyme","Enzymes: temperature and pH",{bio:["5.1","5.2"],alevel:["3.1","3.2
 SIM("photosynthesis","Limiting factors in photosynthesis",{bio:["6.2"],alevel:["13.2"]},"Change light, carbon dioxide and temperature for a piece of pondweed and count the oxygen bubbles.",S=>{
   const L=S.slider("Light intensity",0,100,40,1," %"),C=S.slider("Carbon dioxide",0,0.2,0.04,0.01," %"),T=S.slider("Temperature",5,50,25,1," °C");
   const fT=t=>t<=30?Math.pow(2,(t-30)/10):Math.max(0,1-Math.pow((t-30)/14,2)),rate=(l,c,t)=>Math.min(l/60,c/.1,1)*fT(t)*100;let B=[],acc=0;
-  S.loop(dt=>{const r=rate(L.v,C.v,T.v);S.clear();S.rect(60,60,150,300,"#dff1f6","#16252b",3);S.g.strokeStyle="#2f7a3a";S.g.lineWidth=7;S.g.beginPath();S.g.moveTo(135,355);S.g.bezierCurveTo(110,280,160,220,135,150);S.g.stroke();for(let i=0;i<7;i++)S.g.fillRect(118+(i%2)*20,180+i*24,16,6);
-    S.circ(300,90,26+L.v/8,`rgba(250,200,40,${.25+L.v/140})`);S.txt("lamp",300,95,12,null,"center");
-    acc+=dt*r/40;while(acc>1){acc--;B.push({x:135+S.rnd(-8,8),y:150})}B.forEach(b=>b.y-=70*dt);B=B.filter(b=>b.y>64);B.forEach(b=>S.circ(b.x,b.y,4,"#fff","#3b82c4"));
+  S.loop(dt=>{const r=rate(L.v,C.v,T.v);S.clear();const g=S.g;
+    /* lamp with glow */
+    const gl=g.createRadialGradient(300,110,4,300,110,70+L.v*1.2);gl.addColorStop(0,`rgba(255,226,120,${.2+L.v/160})`);gl.addColorStop(1,"rgba(255,226,120,0)");g.fillStyle=gl;g.fillRect(150,0,330,340);
+    S.rrect(300,300,64,12,4,"#3a434a",null);S.ln(332,300,332,52,"#4a545b",5);S.ln(332,52,312,62,"#4a545b",5);S.poly([[282,78],[318,50],[330,68],[300,104]],S.grad(282,60,330,90,[[0,"#5b666e"],[1,"#2f383e"]]),"#262e33",1);
+    S.circ(296,96,12,`rgba(255,240,170,${.5+L.v/200})`,null);
+    /* beaker of water with a boiling tube of pondweed */
+    S.beaker(50,120,180,240,{level:.82,liquid:"#bfe3f2",alpha:.45});
+    S.tube(110,70,50,280,{level:.88,liquid:"#cdeaf5",alpha:.5,inside:()=>{
+      g.strokeStyle="#2f6f2c";g.lineWidth=3.5;g.beginPath();g.moveTo(135,340);g.bezierCurveTo(124,290,146,230,135,160);g.stroke();
+      for(let i=0;i<9;i++){const yy=170+i*19,xx=135+Math.sin(i*1.3)*4;for(let j=0;j<4;j++)S.leaf(xx,yy,13,-Math.PI/2+(j-1.5)*.75,"#3f8f3a")}}});
+    S.txt("lamp",290,130,12,"#52606d","center");S.txt("pondweed",135,372,11,"#52606d","center");
+    acc+=dt*r/40;while(acc>1){acc--;B.push({x:135+S.rnd(-8,8),y:150})}B.forEach(b=>b.y-=70*dt);B=B.filter(b=>b.y>78);B.forEach(b=>{S.g.beginPath();S.g.arc(b.x,b.y,3.6,0,7);S.g.fillStyle="rgba(255,255,255,.75)";S.g.fill();S.g.strokeStyle="rgba(70,120,160,.9)";S.g.lineWidth=1;S.g.stroke()});
     S.plot({x:400,y:50,w:290,h:260},{xmin:0,xmax:100,ymin:0,ymax:100,xl:"Light intensity / %",yl:"Rate of photosynthesis"},[{f:l=>rate(l,C.v,T.v)},{f:l=>rate(l,.2,30),c:"#9bb",dash:[5,5],w:1.5}],[{x:L.v,y:r}]);
     const lim=T.v>38?"temperature (enzymes are being denatured)":L.v/60<=Math.min(C.v/.1,1)&&L.v<60?"light intensity":C.v<.1?"carbon dioxide concentration":"temperature (or another factor such as chlorophyll)";
     S.out(`Rate: <b>${r.toFixed(0)}</b> (about ${Math.round(r/40*60)} bubbles per minute). Limiting factor now: <b>${lim}</b>.`)});
@@ -38,9 +47,12 @@ SIM("photosynthesis","Limiting factors in photosynthesis",{bio:["6.2"],alevel:["
 SIM("potometer","Transpiration and the potometer",{bio:["8.2"],alevel:["7.2"]},"Change wind, light, humidity and temperature and measure how fast the bubble moves.",S=>{
   const W=S.slider("Wind speed",0,10,2,1," m/s"),L=S.slider("Light",0,100,60,5," %"),Hm=S.slider("Humidity",20,100,50,5," %"),T=S.slider("Temperature",10,40,25,1," °C");let x=640,t=0;S.button("Reset bubble",()=>{x=640;t=0});
   S.loop(dt=>{const r=(.4+L.v/100*1.2)*(1+W.v*.14)*(1.1-Hm.v/100)*(.5+T.v/40)*9;if(x>200){x-=r*dt;t+=dt}S.clear();
-    S.rect(120,250,560,14,"#eaf4fb","#16252b",2);for(let i=0;i<=22;i++){S.ln(200+i*20,264,200+i*20,i%5?270:276);if(i%5===0)S.txt(String(i*5),200+i*20,290,10,null,"center")}S.txt("scale / mm",440,308,11,"#3d5560","center");
-    S.rect(100,230,30,60,"#dff1f6","#16252b",2);S.ln(115,230,115,110,"#2f7a3a",6);[[-40,140],[38,125],[-36,180],[40,170],[0,90]].forEach(p=>{S.g.beginPath();S.g.ellipse(115+p[0],p[1],26,12,p[0]<0?.5:-.5,0,7);S.g.fillStyle="#4fa35a";S.g.fill()});
-    S.rect(x,251,16,12,"#fff","#16252b",1);S.txt("air bubble",x+8,244,10,null,"center");
+    S.rrect(120,250,560,14,6,"rgba(215,234,246,.7)","rgba(120,160,190,.9)",2);S.shine(130,252,540,3);for(let i=0;i<=22;i++){S.ln(200+i*20,264,200+i*20,i%5?270:276);if(i%5===0)S.txt(String(i*5),200+i*20,290,10,null,"center")}S.txt("scale / mm",440,308,11,"#3d5560","center");
+    S.tube(98,232,34,80,{level:.95,liquid:"#cfe8f5",alpha:.55});S.rrect(96,222,38,16,3,S.grad(0,222,0,238,[[0,"#8a5a3a"],[1,"#5e3b24"]]),null);
+    S.vessel([[115,226],[114,180],[118,140],[115,96]],5,"#4d8a3a");
+    [[114,196,52,-2.5],[117,176,56,-.55],[116,150,50,-2.7],[118,130,48,-.45],[115,104,40,-1.9],[116,110,38,-1.2]].forEach(l=>S.leaf(l[0],l[1],l[2],l[3],"#3f8f3a"));
+    S.txt("leafy shoot",60,240,11,"#52606d");
+    S.rrect(x,252,16,10,5,"rgba(255,255,255,.95)","rgba(90,120,140,.9)",1);S.txt("air bubble",x+8,244,10,"#52606d","center");
     for(let i=0;i<Math.round(r/3);i++)S.arrow(150+i*14,120-(Date.now()/40+i*17)%50,156+i*14,100-(Date.now()/40+i*17)%50,"#3b82c4",1.5);
     const moved=(640-x)/4;S.out(`Bubble moved <b>${moved.toFixed(0)} mm</b> in ${t.toFixed(0)} s. Rate of water uptake = <b>${t>1?(moved/t*60).toFixed(0):"…"} mm per minute</b>.`)});
   S.note("Change one factor at a time. Wind and low humidity keep a steep water vapour gradient; light opens the stomata; warmth gives water molecules more kinetic energy.")});
@@ -52,9 +64,28 @@ SIM("cardiac","The heart and the cardiac cycle",{bio:["9.1"],alevel:["8.3"]},"Fo
   S.loop(dt=>{if(run.v)u=(u+dt*HR.v/60*.8)%.8;const x=u,av=la(x)>lv(x),sl=lv(x)>aoF(x),sys=x>=.1&&x<.4;S.clear();
     const P=S.plot({x:60,y:30,w:380,h:290},{xmin:0,xmax:.8,ymin:0,ymax:130,xl:"Time / s (one cycle at 75 bpm)",yl:"Pressure / mmHg"},[{f:lv,c:"#d9482b"},{f:aoF,c:"#3b82c4"},{f:la,c:"#2f9e63"}]);S.ln(P.X(x),30,P.X(x),320,"#16252b",1.5,[4,3]);
     S.txt("left ventricle",70,46,12,"#d9482b");S.txt("aorta",170,46,12,"#3b82c4");S.txt("left atrium",220,46,12,"#2f9e63");
-    const cx=570,cy=170,k=sys?.82:1,ka=x<.1?.8:1;S.g.beginPath();S.g.ellipse(cx,cy-70,48*ka,34*ka,0,0,7);S.g.fillStyle="#f2b8b0";S.g.fill();S.g.strokeStyle="#16252b";S.g.lineWidth=2;S.g.stroke();S.txt("atrium",cx,cy-66,12,null,"center");
-    S.g.beginPath();S.g.moveTo(cx-60*k,cy-25);S.g.lineTo(cx+60*k,cy-25);S.g.lineTo(cx,cy+105*k);S.g.closePath();S.g.fillStyle="#e2776b";S.g.fill();S.g.stroke();S.txt("ventricle",cx,cy+20,12,"#fff","center",1);
-    S.rect(cx+40,cy-150,26,90,"#f2b8b0","#16252b");S.txt("aorta",cx+53,cy-158,11,null,"center");
+    const cx=570,cy=170,k=sys?.86:1,ka=x<.1?.82:1,g=S.g;
+    /* aorta: arch leaving the ventricle */
+    S.vessel([[cx+6,cy-30],[cx+4,cy-110],[cx+40,cy-150],[cx+86,cy-128],[cx+96,cy-70]],26,"#d4453c");S.txt("aorta",cx+100,cy-160,11,"#52606d","center");
+    /* heart muscle (left side, cut open) */
+    g.save();g.translate(cx,cy);g.scale(1,1);
+    g.beginPath();g.moveTo(-78,-40);g.bezierCurveTo(-96,10,-60,90,8*k,120*k);g.bezierCurveTo(60,90,98,20,80,-40);g.bezierCurveTo(60,-70,-50,-70,-78,-40);g.closePath();
+    g.fillStyle=S.grad(-90,0,90,0,[[0,"#9c2f2a"],[.45,"#c8483f"],[1,"#8a2823"]]);g.fill();g.strokeStyle="#6e1e1a";g.lineWidth=2;g.stroke();
+    /* left ventricle cavity (smaller when it contracts) */
+    g.beginPath();g.moveTo(-40,-22);g.bezierCurveTo(-52*k,20,-26*k,80*k,6*k,96*k);g.bezierCurveTo(34*k,78*k,52*k,20,40,-22);g.closePath();g.fillStyle=S.grad(0,-20,0,96,[[0,"#e0574c"],[1,"#b8322b"]]);g.fill();g.strokeStyle="#7a211c";g.lineWidth=1.2;g.stroke();
+    /* left atrium */
+    g.beginPath();g.ellipse(-24,-64,48*ka,30*ka,-.15,0,7);g.fillStyle=S.grad(-70,-64,20,-64,[[0,"#b33b33"],[1,"#d9675c"]]);g.fill();g.strokeStyle="#6e1e1a";g.lineWidth=2;g.stroke();
+    g.beginPath();g.ellipse(-24,-64,36*ka,19*ka,-.15,0,7);g.fillStyle="#e8665a";g.fill();
+    S.vessel([[-70,-74],[-100,-84],[-122,-80]],12,"#c0504a");S.txt("pulmonary vein",-128+cx-cx,-92,10,"#52606d","center");
+    /* atrioventricular (bicuspid) valve */
+    const vY=-34;g.lineWidth=4;g.lineCap="round";g.strokeStyle="#f4e1c8";
+    if(av){g.beginPath();g.moveTo(-30,vY);g.lineTo(-24,vY+26);g.moveTo(6,vY);g.lineTo(0,vY+26);g.stroke()}else{g.beginPath();g.moveTo(-30,vY);g.lineTo(-12,vY+6);g.moveTo(6,vY);g.lineTo(-12,vY+6);g.stroke()}
+    /* semilunar valve at the base of the aorta */
+    g.strokeStyle="#f4e1c8";if(sl){g.beginPath();g.moveTo(-6,-40);g.lineTo(-4,-62);g.moveTo(18,-40);g.lineTo(16,-62);g.stroke()}else{g.beginPath();g.moveTo(-6,-46);g.quadraticCurveTo(6,-38,18,-46);g.stroke()}
+    g.lineCap="butt";g.restore();
+    /* blood flow arrows */
+    if(av)S.arrow(cx-14,cy-52,cx-12,cy+4,"rgba(255,255,255,.85)",3);if(sl)S.arrow(cx+6,cy-20,cx+6,cy-96,"rgba(255,255,255,.85)",3);
+    S.txt("left atrium",cx-70,cy-108,11,"#52606d","center");S.txt("left ventricle",cx+8,cy+40,12,"#fff","center",1);
     S.txt("Atrioventricular valve: "+(av?"OPEN":"closed"),cx,cy+135,13,av?"#2f9e63":"#3d5560","center",av);S.txt("Semilunar valve: "+(sl?"OPEN":"closed"),cx,cy+156,13,sl?"#2f9e63":"#3d5560","center",sl);
     S.out(`<b>${x<.1?"Atrial systole":x<.4?"Ventricular systole":"Diastole"}</b>: ${x<.1?"atria contract and push blood into the ventricles.":x<.15?"ventricles start to contract; the atrioventricular valve closes (first heart sound).":x<.32?"ventricle pressure is above aorta pressure, so the semilunar valve opens and blood leaves the heart.":x<.4?"ventricles relax; the semilunar valve closes (second heart sound).":"heart muscle relaxes and the chambers fill with blood from the veins."}`)});
   S.note("Untick Run to stop at any moment. Ask: what makes each valve open or close? (A difference in pressure on its two sides.)")});

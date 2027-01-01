@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "5.1",
+ "version": "5.2",
  "date": "2027-01-01",
  "minSetup": "4.0",
- "notes": "Present mode: simulations fill the screen, long question lists show a page at a time, exam questions open one at a time with a Back to the lesson button. Fixed: Open simulation sometimes did nothing after switching lesson tabs.",
+ "notes": "Simulations: sharper on 4K boards, cleaner buttons and panels, shaded particles, and realistic artwork for titration, electrolysis, Group I/VII, reactivity, ion tests, salts, the heart, photosynthesis, the potometer, breathing, digestion and the eye.",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "34d5f73c41604774ac3472d6869ec4497cac6a532eff196e4e30f95cc10fb3f9",
-   "size": 45823282
+   "sha256": "26be8a9b03a8707b9fc5de1d7d1c5516b4434d327544b6e61e1d615f869d8781",
+   "size": 45840885
   },
   {
    "name": "picker.html",

@@ -46,7 +46,16 @@ SIM("digestion","Digestion along the alimentary canal",{bio:["7.2","7.3"]},"Send
     for(let q=p-dp;q<p-1e-9;q+=.5){const oo=ORG.find(x=>q>=x[1]&&q<x[2])||ORG[5],h=Math.min(.5,p-q);
       if(oo[0]==="Mouth")st-=st*.02*h*sa*tf*(Chew.v/10+.3);if(oo[0]==="Stomach")pr-=pr*.035*h*tf*sa*Math.max(0,1-Math.abs(Acid.v-2)/3);
       if(oo[0]==="Duodenum"||oo[0]==="Ileum"){const pj=Panc.v?1:.1;st-=st*.07*h*tf*pj;pr-=pr*.07*h*tf*pj;fa-=fa*.07*h*tf*pj*(Bile.v?1:.25)}if(oo[0]==="Ileum")ab=Math.min(1,ab+.05*h)}
-    S.clear();const gx=q=>60+q*4.6;S.rrect(60,60,460,60,30,"#f6d6cc","#16252b",2);ORG.forEach(x=>{S.ln(gx(x[1]),60,gx(x[1]),120,"#b98",1);S.txt(x[0],gx((x[1]+Math.min(100,x[2]))/2),50,11,x===o?"#0a6c74":"#3d5560","center",x===o)});S.circ(gx(p),90,14,"#c9a227","#16252b",2);
+    S.clear();const gx=q=>60+q*4.6,g=S.g;
+    /* the gut drawn with its real shape along one line: narrow oesophagus, wide stomach, folded small intestine, pouched colon */
+    const hw=q=>q<4?22:q<12?18-(q-4)*.4:q<22?9:q<45?9+Math.sin((q-22)/23*Math.PI)*26:q<70?12:q<92?10+Math.sin(q*2.2)*1.6:18+Math.abs(Math.sin(q*1.9))*4;
+    const top=[],bot=[];for(let q=0;q<=100;q+=.5){top.push([gx(q),90-hw(q)]);bot.push([gx(q),90+hw(q)])}
+    g.beginPath();top.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));bot.reverse().forEach(p=>g.lineTo(p[0],p[1]));g.closePath();
+    g.fillStyle=S.grad(0,50,0,130,[[0,"#f0b6a8"],[.45,"#f8d3c8"],[1,"#d98d7d"]]);g.fill();g.strokeStyle="#a85d4f";g.lineWidth=1.8;g.stroke();
+    for(let q=72;q<92;q+=1.2)S.ln(gx(q),90-hw(q)+2,gx(q),90+hw(q)-2,"rgba(168,93,79,.35)",1);for(let q=93;q<100;q+=2.2)S.ln(gx(q),90-hw(q)+1,gx(q),90+hw(q)-1,"rgba(168,93,79,.55)",1.2);
+    S.ell(gx(1),90,6,16,"#c0655a",null);
+    ORG.forEach(x=>{S.txt(x[0],gx((x[1]+Math.min(100,x[2]))/2),x[0]==="Stomach"?44:54,11,x===o?"#0a6c74":"#3d5560","center",x===o)});
+    S.circ(gx(p),90,Math.min(13,hw(p)-2),"#c9a227","#7a5f12",1.2);
     const m0={mix:[1,1,1],st:[1,.15,.05],pr:[.05,1,.15],fa:[0,.05,1]}[Meal.v];[["Starch",st,m0[0],"#e9c46a","glucose"],["Protein",pr,m0[1],"#e2776b","amino acids"],["Fat",fa,m0[2],"#f3e08a","fatty acids + glycerol"]].forEach((b,i)=>{const x=70+i*150;S.bar(x,170,40,150,b[1],b[3],b[0]+" left");S.bar(x+55,170,40,150,Math.max(0,b[2]-b[1]),"#8fd19e","digested");S.txt("→ "+b[4],x+48,350,11,"#3d5560","center")});
     S.bar(560,170,50,150,ab*Math.max(0,(m0[0]-st)+(m0[1]-pr)+(m0[2]-fa))/Math.max(.01,m0[0]+m0[1]+m0[2]),"#3b82c4","absorbed into blood");S.txt("pH here: "+(o[0]==="Stomach"?Acid.v:o[0]==="Mouth"?"7":"about 8"),560,90,13,"#0a6c74","left",1);
     S.out(`<b>${o[0]}</b>: ${o[3]} ${o[0]==="Stomach"&&Acid.v>4?"<br>The stomach is not acidic enough: pepsin works slowly.":""}${(o[0]==="Duodenum"||o[0]==="Ileum")&&!Bile.v?"<br>Without bile, fat stays in large drops with a small surface area, so lipase works slowly.":""}${T.v>40?"<br>A high fever starts to denature the enzymes.":""}`)});
@@ -94,8 +103,18 @@ SIM("breathing","Breathing: lung volumes and exercise",{bio:["11.1","11.2"],alev
     let v=2.4+tv/2-Math.cos(ph)*tv/2;if(deep>0){deep-=dt*.25;const k=Math.sin((1-deep)*Math.PI);v=2.4+k*(deep>.5?3.1:-1.2)*(deep>.5?1:1)+ (deep<=.5?0:0);if(deep<=.5)v=2.4-Math.sin((.5-deep)*2*Math.PI)*1.2}
     if(dt){pts.push([t,v]);if(pts.length>700)pts.shift()}S.clear();const x0=pts.length?pts[0][0]:0;
     S.plot({x:60,y:30,w:400,h:300},{xmin:x0,xmax:Math.max(x0+30,t),ymin:0,ymax:6,xl:"Time / s",yl:"Volume of air in lungs / dm³"},[{pts},{f:()=>1.2,c:"#9bb",dash:[4,4],w:1}]);S.txt("residual volume",70,30+300-1.2/6*300-4,10,"#3d5560");
-    const k=(v-1.2)/4.3,cx=590,cy=170;S.poly([[cx-80,cy-90],[cx+80,cy-90],[cx+95+k*10,cy+70],[cx-95-k*10,cy+70]],"#fdf3e3","#16252b",2);S.ell(cx-36,cy-10,26+k*12,50+k*20,"#f2a8a0","#16252b",2);S.ell(cx+36,cy-10,26+k*12,50+k*20,"#f2a8a0","#16252b",2);S.rect(cx-5,cy-100,10,36,"#cfe3f5","#16252b");
-    S.g.beginPath();S.g.moveTo(cx-95,cy+70);S.g.quadraticCurveTo(cx,cy+70-36+k*40,cx+95,cy+70);S.g.strokeStyle="#b0589e";S.g.lineWidth=6;S.g.stroke();S.txt("diaphragm "+(Math.sin(ph)>0?"contracts (flattens)":"relaxes (domes)"),cx,cy+100,11,"#b0589e","center");
+    const k=Math.max(0,Math.min(1.2,(v-1.2)/4.3)),cx=590,cy=160,g=S.g;
+    /* chest: skin outline, ribs that swing up and out, lungs, trachea and bronchi, diaphragm */
+    const ex=k*10;g.beginPath();g.moveTo(cx-60,cy-110);g.bezierCurveTo(cx-100-ex,cy-80,cx-112-ex,cy+20,cx-104-ex,cy+80);g.lineTo(cx+104+ex,cy+80);g.bezierCurveTo(cx+112+ex,cy+20,cx+100+ex,cy-80,cx+60,cy-110);g.closePath();
+    g.fillStyle=S.grad(0,cy-110,0,cy+80,[[0,"#f6e2cf"],[1,"#ecd0b6"]]);g.fill();g.strokeStyle="#c9a487";g.lineWidth=2;g.stroke();
+    const dome=cy+78-36+k*34;
+    const lung=(sx)=>{g.beginPath();const w=40+k*12,top=cy-92,bot=dome+6;g.moveTo(cx+sx*12,top+14);g.bezierCurveTo(cx+sx*(w+22),top-6,cx+sx*(w+30),bot-40,cx+sx*(w+26),bot);g.quadraticCurveTo(cx+sx*(w/2),bot+8,cx+sx*10,bot-6);g.bezierCurveTo(cx+sx*20,cy,cx+sx*8,cy-40,cx+sx*12,top+14);g.closePath();
+      g.fillStyle=S.grad(cx+sx*10,0,cx+sx*(w+28),0,[[0,"#f7b7b0"],[.6,"#ec8f88"],[1,"#d9756e"]]);g.fill();g.strokeStyle="#b75c56";g.lineWidth=1.6;g.stroke()};
+    lung(-1);lung(1);
+    S.vessel([[cx,cy-128],[cx,cy-62]],9,"#d8e3ea");S.vessel([[cx,cy-64],[cx-22,cy-42],[cx-34,cy-20]],6,"#d8e3ea");S.vessel([[cx,cy-64],[cx+22,cy-42],[cx+34,cy-20]],6,"#d8e3ea");
+    for(let i=0;i<6;i++){const y=cy-84+i*26-k*6*(1-i/8),sp=52+i*7+ex*.6;[-1,1].forEach(sd=>{g.beginPath();g.moveTo(cx+sd*8,y);g.quadraticCurveTo(cx+sd*sp,y-14+k*4,cx+sd*(sp+18),y+18-k*8);g.strokeStyle="rgba(235,226,205,.95)";g.lineWidth=6;g.lineCap="round";g.stroke();g.strokeStyle="rgba(150,130,100,.6)";g.lineWidth=1;g.stroke()})}
+    g.lineCap="butt";S.rrect(cx-6,cy-96,12,156,5,"rgba(235,226,205,.95)","rgba(150,130,100,.6)",1);
+    g.beginPath();g.moveTo(cx-104-ex,cy+80);g.quadraticCurveTo(cx,dome-34,cx+104+ex,cy+80);g.strokeStyle="#a4493f";g.lineWidth=7;g.stroke();S.txt("diaphragm "+(Math.sin(ph)>0?"contracts (flattens)":"relaxes (domes)"),cx,cy+100,11,"#a4493f","center");
     if(tab.v){[["Gas","In","Out"],["oxygen","21%","16%"],["carbon dioxide","0.04%","4%"],["nitrogen","78%","78%"],["water vapour","varies","saturated"]].forEach((r,i)=>r.forEach((c,j)=>S.txt(c,480+[0,110,160][j],300+i*17,12,i?"#16252b":"#0a6c74","left",!i)))}
     else{S.txt(`Breathing rate: ${rate.toFixed(0)} breaths per minute`,480,300,13);S.txt(`Tidal volume: ${tv.toFixed(2)} dm³`,480,320,13);S.txt(`Ventilation: ${(rate*tv).toFixed(1)} dm³ per minute`,480,340,13,"#0a6c74","left",1);S.txt("Vital capacity: about "+(fit?"5.2":"4.3")+" dm³",480,360,13)}
     S.out(deep>0?"A maximum breath in followed by a maximum breath out shows the <b>vital capacity</b>. Some air (the residual volume) always stays in the lungs.":drive>.5?"More carbon dioxide in the blood lowers its pH. The brain detects this and increases the <b>rate and depth</b> of breathing, which removes carbon dioxide faster and supplies more oxygen.":"At rest: quiet breathing with a small tidal volume. Internal intercostal muscles and the diaphragm relax to breathe out.")});

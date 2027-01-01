@@ -71,9 +71,15 @@ SIM("titration","Virtual titration",{chem:["3.6","12.2"]},"Add sodium hydroxide 
   let ca=+(S.rnd(.06,.14)).toFixed(3),v=0,pts=[[0,0]],shown=false;const cb=.1,pH=v=>{const na=ca*25,nb=cb*v,tot=25+v;if(Math.abs(na-nb)<1e-9)return 7;return na>nb?-Math.log10((na-nb)/tot):14+Math.log10((nb-na)/tot)};
   const add=x=>{v=Math.min(50,+(v+x).toFixed(2));pts.push([v,pH(v)]);draw()};
   S.button("Add 1.0 cm³",()=>add(1));S.button("Add 0.1 cm³",()=>add(.1));S.button("Show the working",()=>{shown=true;draw()});S.button("New acid",()=>{ca=+(S.rnd(.06,.14)).toFixed(3);v=0;pts=[[0,pH(0)]];shown=false;draw()});
-  function draw(){S.clear();const ph=pH(v),pink=ph>8.2;S.rect(95,30,30,220,"#fff","#16252b",2);S.rect(96,31+v/50*218,28,219-v/50*218,"#cfe3f5");for(let i=0;i<=10;i++){S.ln(125,31+i*21.8,133,31+i*21.8);S.txt(String(i*5),137,35+i*21.8,10)}
-    S.ln(110,250,110,275,"#16252b",3);S.g.beginPath();S.g.moveTo(92,290);S.g.lineTo(128,290);S.g.lineTo(165,370);S.g.lineTo(55,370);S.g.closePath();S.g.fillStyle=pink?"#f4a8c8":"#f2f6f7";S.g.fill();S.g.strokeStyle="#16252b";S.g.lineWidth=2;S.g.stroke();
-    S.txt("0.100 mol/dm³ NaOH",30,20,12);S.txt("25.0 cm³ HCl + phenolphthalein",20,392,12);
+  function draw(){S.clear();const ph=pH(v),pink=ph>8.2;
+    /* clamp stand, burette, conical flask on a white tile */
+    S.rrect(20,372,200,14,3,S.grad(0,372,0,386,[[0,"#6b7780"],[1,"#3a434a"]]),null);S.rect(38,22,7,352,S.grad(38,0,45,0,[[0,"#9aa5ad"],[.5,"#e2e7eb"],[1,"#7c8890"]]));
+    S.rect(40,108,62,6,"#59646c");S.rrect(96,100,30,20,4,"#2f3a42",null);
+    S.burette(98,24,24,222,{level:1-v/50,open:false});
+    if(v>0&&v<50)S.circ(110,283,2.2,"#cfe3f7","rgba(90,130,160,.8)",.8);
+    S.rrect(55,362,110,10,2,"#f4f6f8","#c8d0d7",1);
+    S.flask(110,282,104,80,{level:.42,liquid:pink?"#f08cb8":"#e8f1f7",alpha:pink?.75:.55});
+    S.txt("0.100 mol/dm³ NaOH",150,40,12,"#3d4f5c");S.txt("25.0 cm³ HCl + phenolphthalein",175,355,12,"#3d4f5c");
     S.plot({x:290,y:40,w:380,h:290},{xmin:0,xmax:50,ymin:0,ymax:14,xl:"Volume of NaOH added / cm³",yl:"pH"},[{pts}],[{x:v,y:ph}]);
     const eq=ca*25/cb;S.out(`Burette reading: <b>${v.toFixed(2)} cm³</b> · indicator: <b>${pink?"pink":"colourless"}</b>`+(shown?`<br>End-point = ${eq.toFixed(2)} cm³. Moles NaOH = 0.100 × ${eq.toFixed(2)}/1000 = ${(eq/1e4).toFixed(5)} mol = moles HCl (1:1). Concentration of HCl = ${(eq/1e4).toFixed(5)} ÷ 0.0250 = <b>${ca.toFixed(3)} mol/dm³</b>.`:""))}
   pts=[[0,pH(0)]];draw();S.note("Add 1.0 cm³ at a time until you are close to the colour change, then switch to 0.1 cm³ steps for an accurate end-point. Calculate the concentration before you show the working.")});
@@ -94,12 +100,15 @@ SIM("electrolysis","Electrolysis",{chem:["4.1","4.2"]},"Choose an electrolyte an
     cuc:{n:"Aqueous copper(II) sulfate, carbon electrodes",cat:["Cu²⁺","H⁺"],an:["SO₄²⁻","OH⁻"],c:"Copper (pink-brown solid)",a:"Oxygen gas",ce:"Cu²⁺ + 2e⁻ → Cu",ae:"4OH⁻ → O₂ + 2H₂O + 4e⁻"},
     cucu:{n:"Aqueous copper(II) sulfate, copper electrodes",cat:["Cu²⁺","H⁺"],an:["SO₄²⁻","OH⁻"],c:"Copper is deposited (cathode gains mass)",a:"Copper anode dissolves (loses mass)",ce:"Cu²⁺ + 2e⁻ → Cu",ae:"Cu → Cu²⁺ + 2e⁻"}};
   const K=S.select("Electrolyte",Object.keys(E).map(k=>[k,E[k].n])),on=S.check("Switch on",false);let I=[];const mk=()=>{const e=E[K.v];I=[];for(let i=0;i<22;i++){const pos=i%2===0,l=pos?e.cat:e.an;I.push({x:S.rnd(240,480),y:S.rnd(190,330),pos,t:l[i%4<2?0:l.length-1]})}};K.on=mk;mk();
-  S.loop(dt=>{const e=E[K.v];S.clear();S.rect(200,160,320,200,"#e4f1f8","#16252b",3);S.rect(245,90,22,230,"#555","#16252b");S.rect(453,90,22,230,"#555","#16252b");
-    S.ln(256,90,256,50);S.ln(464,90,464,50);S.ln(256,50,330,50);S.ln(390,50,464,50);S.ln(330,35,330,65,"#16252b",2);S.ln(345,42,345,58,"#16252b",4);S.ln(375,35,375,65,"#16252b",2);S.ln(390,42,390,58,"#16252b",4);
+  S.loop(dt=>{const e=E[K.v];S.clear();const molten=K.v==="pbbr";S.beaker(200,150,320,210,{level:.86,liquid:molten?"#e9b07a":K.v.startsWith("cu")?"#5f9fe0":"#cfe6f5",alpha:molten?.7:.55});
+    const rod=(x,c)=>{S.rrect(x-11,88,22,236,3,S.grad(x-11,0,x+11,0,[[0,SH(c,-.35)],[.45,SH(c,.35)],[1,SH(c,-.45)]]),SH(c,-.55),1);S.rrect(x-14,78,28,14,3,"#c0392b",null)};
+    const ec=K.v==="cucu"?"#b87333":"#3a3f44";rod(256,ec);rod(464,ec);
+    S.ln(256,78,256,50,"#c0392b",2.5);S.ln(464,78,464,50,"#1f2933",2.5);S.ln(256,50,318,50,"#c0392b",2.5);S.ln(402,50,464,50,"#1f2933",2.5);
+    S.rrect(318,32,84,36,6,S.grad(0,32,0,68,[[0,"#3b4248"],[1,"#1d2226"]]),null);S.rrect(318,32,22,36,6,"#c9a227",null);S.txt("−  +",368,55,14,"#fff","center",1);S.txt("power supply",360,24,11,"#52606d","center");
     S.txt("cathode (−)",256,382,13,"#3b82c4","center",1);S.txt("anode (+)",464,382,13,"#d9482b","center",1);
     I.forEach(i=>{const tx=i.pos?270:450;if(on.v){i.x+=Math.sign(tx-i.x)*26*dt;if(Math.abs(i.x-tx)<3){i.x=S.rnd(300,420);i.y=S.rnd(190,330)}}i.x+=S.rnd(-.6,.6);i.y+=S.rnd(-.6,.6);i.y=Math.max(180,Math.min(340,i.y));
       S.circ(i.x,i.y,13,i.pos?"#fbd9c9":"#cfe0f7","#16252b",1);S.txt(i.t,i.x,i.y+4,10,null,"center")});
-    if(on.v){for(let b=0;b<3;b++){S.circ(238,300-((Date.now()/14+b*70)%130),4,null,"#3b82c4");S.circ(482,300-((Date.now()/14+b*60)%130),4,null,"#d9482b")}}
+    if(on.v){if(!/copper|Lead/.test(e.c))S.bubbles(238,200,14,120,7,{speed:50,r:3});if(!/Copper anode/.test(e.a))S.bubbles(476,200,14,120,7,{speed:45,r:3});if(K.v==="pbbr"){S.g.globalAlpha=.35;S.rect(454,150,30,60,"#a0401a");S.g.globalAlpha=1}}
     S.out(on.v?`<b>Cathode:</b> ${e.c}. ${e.ce}<br><b>Anode:</b> ${e.a}. ${e.ae}`:"Switch on the power supply. Positive ions (cations) move to the cathode; negative ions (anions) move to the anode.")});
   S.note("Ask: why does hydrogen form instead of sodium in the aqueous solution? Reduction happens at the cathode and oxidation at the anode.")});
 
