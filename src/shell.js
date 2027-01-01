@@ -53,11 +53,20 @@
   /* the collapse button keeps its old job (Hide tabs) but now folds the menu to icons */
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#tabbtn");if(!b)return;
     setTimeout(()=>{const on=document.body.classList.contains("tabs-hidden");document.documentElement.classList.toggle("side-mini",on);run()},0)},true);
+  function sideToggle(hide){const d=document.documentElement;if(hide===undefined)hide=!d.classList.contains("side-hide");d.classList.toggle("side-hide",hide);try{localStorage.setItem("hubside",hide?"hide":"")}catch(e){}
+    const a=document.getElementById("sbtog"),b=document.getElementById("sbopen");[a,b].forEach(x=>{if(x){x.setAttribute("aria-expanded",String(!hide));x.title=hide?"Show the menu":"Hide the menu"}});setTimeout(()=>dispatchEvent(new Event("resize")),220)}
+  function burger(h){
+    const svg=S+'<path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+    if(!document.getElementById("sbtog")){const t=document.createElement("button");t.type="button";t.id="sbtog";t.className="sb-burger";t.setAttribute("aria-label","Show or hide the menu");t.innerHTML=svg;t.onclick=()=>sideToggle(true);h.insertBefore(t,h.firstChild)}
+    if(!document.getElementById("sbopen")){const o=document.createElement("button");o.type="button";o.id="sbopen";o.className="sb-burger";o.setAttribute("aria-label","Show the menu");o.innerHTML=svg;o.onclick=()=>sideToggle(false);document.body.appendChild(o)}
+    sideToggle(document.documentElement.classList.contains("side-hide"));
+  }
+  window.HUBSIDE=sideToggle;
   function start(){
     try{if(typeof HUB!=="undefined"&&!HUB.teacher)document.documentElement.classList.add("learner")}catch(e){}
     const h=document.querySelector("header.top");if(!h)return;
     if(document.body.classList.contains("tabs-hidden"))document.documentElement.classList.add("side-mini");
-    run();new MutationObserver(()=>run()).observe(h,{childList:true,subtree:true,characterData:true});
+    burger(h);run();new MutationObserver(()=>run()).observe(h,{childList:true,subtree:true,characterData:true});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(start,60));else setTimeout(start,60);
   window.HUBSHELL={run,icon};

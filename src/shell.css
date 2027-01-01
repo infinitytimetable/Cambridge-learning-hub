@@ -95,3 +95,36 @@ html.learner .x4hdr .hdr-2:has(> #x4secs:empty):has(> #x4opts:empty):has(> #x4do
 [data-look] .deck-hero h1{font-size:clamp(calc(26*var(--u)),3.6vw,calc(40*var(--u)));max-width:none}
 [data-look] .deck-hero .sub{font-size:calc(17*var(--u));max-width:90ch}
 [data-look] .slide{padding-inline:clamp(16px,2vw,28px)}
+
+/* ===== v4.8.1: ☰ button to hide / bring back the side menu ===== */
+.sb-burger{display:none}
+@media screen and (min-width:701px){
+  header.top #sbtog{display:flex;order:-4;align-items:center;justify-content:center;width:44px;height:44px;flex:none;margin:0 0 4px 0;border:0;border-radius:50%;background:transparent;color:var(--sb-ink);cursor:pointer}
+  header.top #sbtog:hover{background:var(--sb-hov)}
+  header.top #sbtog .ico,#sbopen .ico{width:24px;height:24px}
+  html.side-mini header.top #sbtog{align-self:center}
+  html:not(.side-mini) header.top #sbtog+#hclock{margin-top:-48px;margin-left:46px}
+  html.side-hide header.top{transform:translateX(-105%);box-shadow:none}
+  header.top{transition:width .18s,transform .2s}
+  html.side-hide body,html.side-hide.side-mini body{padding-left:74px}
+  html.side-hide #sbopen{display:flex;position:fixed;top:12px;left:12px;z-index:45;width:48px;height:48px;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
+  html.side-hide #sbopen:hover{background:var(--surface2)}
+  html.side-hide .x4ann{left:12px}
+}
+/* ===== v4.8.1: thin lesson banner ===== */
+.deck-hero{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pill crumb btns" "h1 h1 btns" "meta meta syl";align-items:center;column-gap:14px;row-gap:4px!important;
+  padding:12px clamp(16px,1.8vw,24px)!important;border-radius:14px!important;margin-top:2px}
+.deck-hero .herotop{display:contents}
+.deck-hero .herotop>.pill{grid-area:pill;font-size:calc(11*var(--u));padding:3px 10px}
+.deck-hero .herotop>.row{grid-area:btns;justify-content:flex-end;gap:6px!important;align-self:center}
+.deck-hero .crumb2{grid-area:crumb;font-size:calc(13*var(--u))}
+.deck-hero h1{grid-area:h1;font-size:clamp(calc(20*var(--u)),2.2vw,calc(28*var(--u)))!important;margin:0!important;line-height:1.15;max-width:none!important}
+.deck-hero .sub{display:none}
+.deck-hero .meta2{grid-area:meta;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:calc(13*var(--u))}
+.deck-hero>details{grid-area:syl;font-size:calc(14*var(--u))}
+.deck-hero>details>summary{font-size:calc(14*var(--u))}
+.deck-hero .btn{min-height:calc(32*var(--u))!important;padding:4px 12px!important;font-size:calc(13.5*var(--u))!important;border-radius:999px}
+.deck-hero .meta2 .btn{min-height:calc(28*var(--u))!important;padding:2px 10px!important;font-size:calc(12.5*var(--u))!important;margin-left:6px}
+@media (max-width:900px){.deck-hero{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pill crumb" "h1 h1" "btns btns" "meta meta" "syl syl"}.deck-hero .herotop>.row{justify-content:flex-start}}
+.deck-hero>details{justify-self:end;text-align:left;max-width:100%}
+.deck-hero>details[open]{grid-column:1/-1;justify-self:stretch}

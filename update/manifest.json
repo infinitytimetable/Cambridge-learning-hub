@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "4.8",
+ "version": "4.8.1",
  "date": "2027-01-01",
  "minSetup": "4.0",
- "notes": "New side menu on the left (like Google Classroom) that can shrink to icons, a cleaner look with 4 optional colour schemes (Settings → Look), a wider learning area, and fuller notes that fill the syllabus gaps found in the audit.",
+ "notes": "Thin lesson banner at the top of each lesson, and a ☰ button at the top of the side menu to hide it or bring it back.",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "8090fa797b0174a392d4aeebfe9908e70f3aeb35cff7b9c6eddd0ca422daf1e9",
-   "size": 45701902
+   "sha256": "db9950eed64cd3dbb0e2f5b544ea2ff832f37e37e6df8319afa68904076a949f",
+   "size": 45706186
   },
   {
    "name": "picker.html",
