@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "5.0",
+ "version": "5.0.1",
  "date": "2027-01-01",
  "minSetup": "4.0",
- "notes": "Present mode for smart boards: one screen at a time with big Back / Next buttons and a Jump pop-up; Explore & Explain runs as Recall, Wonder, Explore, Learn (one question per screen) and Sum up. The version number now shows at the bottom of the menu.",
+ "notes": "Present mode now fills the whole screen: the board goes full screen, each screen's content grows to fill the space, the buttons at the bottom are smaller and the timer sits in the top-right corner.",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "0b0c441f3152771d8c37e15462e657ddbfffc71bb87b27100d9fc66172deaa99",
-   "size": 45814462
+   "sha256": "101f7a7c478efaa1d9118604b64034b820a76e396ea01bb6e2af6c9783067a0f",
+   "size": 45818306
   },
   {
    "name": "picker.html",

@@ -253,3 +253,32 @@ html.side-mini header.top .side-ver{display:none}
 @media (max-width:700px){header.top .side-ver{display:none}}
 #pres .pr-body{isolation:isolate;position:relative;z-index:0}
 #pres .pr-jump{z-index:50}
+
+/* ===== v5.0.1: Present fills the whole screen ===== */
+#pres{grid-template-rows:auto 1fr auto}
+#pres .pr-top{padding:6px 12px;min-height:56px;gap:10px}
+#pres .pr-head{display:flex;flex-direction:column;min-width:0;flex:1 1 30%}
+#pres .pr-title{max-width:none;font-size:calc(14*var(--u));opacity:.85}
+#pres .pr-where{padding:0;font-size:calc(15*var(--u));color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pres .pr-where b{color:var(--amber)}#pres .pr-where span{display:inline;color:#fff;font-size:inherit;margin:0}
+#pres .pr-stages{flex:0 1 auto}
+#pres .pr-stg{padding:4px 12px;font-size:calc(13*var(--u))}
+#pres .pr-x{padding:4px 12px;font-size:calc(13*var(--u));margin-right:calc(var(--prtw,250px) + 8px)}
+#pres .pr-body{padding:4px;overflow:auto}
+#pres .pr-slot{max-width:none;margin:0;font-size:1em;transform-origin:0 0}
+#pres .pr-slot>.slide,#pres .pr-slot>.x4sec{border:0;border-radius:0;padding:8px 14px;background:transparent}
+#pres .pr-bot{padding:4px 10px calc(4px + env(safe-area-inset-bottom,0px));gap:8px}
+#pres .pr-big{min-height:calc(38*var(--u));min-width:calc(96*var(--u));font-size:calc(14.5*var(--u));padding:0 14px}
+#pres .pr-big.pri{min-width:calc(130*var(--u))}
+#pres .pr-dot{padding:3px 10px;font-size:calc(12*var(--u))}
+html.presenting #tmr{top:4px!important;right:6px!important;transform:scale(.72)!important;transform-origin:top right!important}
+
+/* v5.0.1: content pinned full screen between the top and bottom bars */
+#pres{pointer-events:none}#pres .pr-top,#pres .pr-bot,#pres .pr-jump{pointer-events:auto}
+#pres .pr-body{visibility:hidden}
+.pres-wrap{position:fixed;left:0;right:0;top:var(--prtop,62px);bottom:var(--prbot,58px);overflow:auto;z-index:9001;background:var(--bg);padding:4px;-webkit-overflow-scrolling:touch}
+.pres-wrap>.pres-node{margin:0!important;box-shadow:none!important;border:0!important;border-radius:0!important;background:transparent!important;padding:8px 14px!important;max-width:none!important}
+.pres-wrap>.pres-node .x4sec-h,.pres-wrap>.pres-node .pjb,.pres-wrap #x4tabs,.pres-wrap .x4nav,.pres-wrap .x4bar{display:none!important}
+html.presenting .gl-pop,html.presenting #x4ann,html.presenting #x4annov,html.presenting .x4annhint,html.presenting #hstoast{z-index:9700!important}
+html.presenting #x4annov{position:fixed!important}
+#pres{background:transparent!important;z-index:9002}
