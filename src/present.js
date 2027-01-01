@@ -38,20 +38,54 @@
 
   let P=null;  /* {steps, idx, node, ph, startStage} */
   /* the screen's content stays where it is in the page (so all its buttons keep working); a wrapper pins it full screen */
-  function restore(){if(!P||!P.node)return;const w=P.ph;if(w&&w.parentNode){w.parentNode.insertBefore(P.node,w);w.remove()}P.node.classList.remove("pres-node");P.node.style.zoom="";P.node.style.width="";P.node=null;P.ph=null}
-  async function go(i){
-    if(!P)return;i=Math.max(0,Math.min(P.steps.length-1,i));const st=P.steps[i];
-    restore();await showStage(st.t);
+  function restore(){if(!P||!P.node)return;unpage();P.node.querySelectorAll(".pres-simhide").forEach(e=>e.classList.remove("pres-simhide"));const w=P.ph;if(w&&w.parentNode){w.parentNode.insertBefore(P.node,w);w.remove()}P.node.classList.remove("pres-node");P.node.style.zoom="";P.node.style.width="";P.node=null;P.ph=null}
+  async function go(i,page){
+    if(!P)return;i=Math.max(0,Math.min(P.steps.length-1,i));const st=P.steps[i];P.page=page||0;P.pages=null;
+    unpage();restore();await showStage(st.t);
     if(st.kind==="part"){const b=$('#x4tabs [data-x4part="'+st.k+'"]');if(b&&b.getAttribute("aria-pressed")!=="true"){b.click();await wait(60)}}
     const n=locate(st);P.idx=i;
     const slot=$("#pres .pr-slot");slot.innerHTML=n?"":'<p class="mute">This part is not available.</p>';
     if(n){const w=D.createElement("div");w.className="pres-wrap";n.parentNode.insertBefore(w,n);w.appendChild(n);P.ph=w;P.node=n;n.classList.add("pres-node");w.scrollTop=0}
-    draw();bars();fit();
+    draw();bars();paginate();fit();
+  }
+  /* long lists (quick questions, worksheets, exam questions): show a page of items at a time */
+  function findList(n){
+    let best=null,bs=0;
+    n.querySelectorAll("*").forEach(el=>{const k=el.children.length;if(k<4||el.offsetParent===null)return;
+      const cls={};[...el.children].forEach(c=>{const key=c.tagName+"."+(c.className||"");cls[key]=(cls[key]||0)+1});
+      const m=Math.max(...Object.values(cls));if(m<4)return;const h=el.offsetHeight;if(h>bs){bs=h;best=el}});
+    return best;
+  }
+  function paginate(){
+    const w=P.ph,n=P.node;if(!w||!n)return;
+    const W=w.clientWidth-8,H=w.clientHeight-8;n.style.zoom=1;n.style.width=W+"px";
+    if(n.scrollHeight<=H*1.05||n.querySelector("[data-x4simhost]>*,[data-x4simv]>*"))return;
+    const L=findList(n);if(!L)return;
+    const items=[...L.children].filter(c=>c.offsetParent!==null);if(items.length<4)return;
+    const rest=n.scrollHeight-L.offsetHeight;const room=Math.max(H-rest,H*.45);
+    const pages=[];let cur=[],h=0;
+    items.forEach(it=>{const ih=it.offsetHeight+parseFloat(getComputedStyle(it).marginTop||0)+parseFloat(getComputedStyle(it).marginBottom||0)+8;
+      if(cur.length&&h+ih>room){pages.push(cur);cur=[];h=0}cur.push(it);h+=ih});
+    if(cur.length)pages.push(cur);if(pages.length<2)return;
+    P.pages=pages;P.list=L;if(P.page<0)P.page=pages.length-1;P.page=Math.min(P.page,pages.length-1);showPage();
+  }
+  function showPage(){
+    if(!P.pages)return;P.pages.forEach((pg,k)=>pg.forEach(it=>it.classList.toggle("pres-hide",k!==P.page)));
+    draw();fit();P.ph.scrollTop=0;
+  }
+  function unpage(){if(P&&P.pages){P.pages.forEach(pg=>pg.forEach(it=>it.classList.remove("pres-hide")));P.pages=null}}
+  function next(){if(P.pages&&P.page<P.pages.length-1){P.page++;showPage();return}if(P.idx>=P.steps.length-1)close();else go(P.idx+1)}
+  function back(){if(P.pages&&P.page>0){P.page--;showPage();return}if(P.idx>0)go(P.idx-1,-1)}
+  /* an open simulation gets the whole screen */
+  function simFocus(){
+    const w=P.ph,n=P.node;if(!w||!n)return;n.querySelectorAll(".pres-simhide").forEach(e=>e.classList.remove("pres-simhide"));
+    const sim=n.querySelector("[data-x4simhost]>*,[data-x4simv]>*");w.classList.toggle("pres-sim",!!sim);if(!sim)return;
+    let c=sim.parentNode;while(c&&c!==n){const par=c.parentNode;[...par.children].forEach(sib=>{if(sib!==c&&!sib.querySelector("[data-x4sim]")&&!sib.matches("[data-x4sim]"))sib.classList.add("pres-simhide")});c=par}
   }
   function bars(){const t=$("#pres .pr-top"),b=$("#pres .pr-bot");if(t)D.documentElement.style.setProperty("--prtop",t.offsetHeight+"px");if(b)D.documentElement.style.setProperty("--prbot",b.offsetHeight+"px")}
   /* make the screen's content fill the space: grow it (zoom) until it just fits the height */
   function fit(){
-    if(!P||!P.node||!P.ph)return;const body=P.ph,slot=P.node;
+    if(!P||!P.node||!P.ph)return;simFocus();const body=P.ph,slot=P.node;
     const W=body.clientWidth-8,H=body.clientHeight-8;
     const h=z=>{slot.style.zoom=z;slot.style.width=(W/z)+"px";return slot.scrollHeight*z};
     if(h(.8)>=H){h(.8);return}
@@ -62,11 +96,12 @@
   function draw(){
     const st=P.steps[P.idx],inStage=P.steps.filter(s=>s.t===st.t),pos=inStage.indexOf(st);
     $("#pres .pr-stages").innerHTML=P.stages.map(s=>`<button type="button" class="pr-stg" data-go="${P.steps.findIndex(x=>x.t===s.t)}" aria-current="${s.t===st.t}">${esc(s.label)}</button>`).join("");
-    $("#pres .pr-where").innerHTML=`<b>${esc(st.stage)}</b> · ${esc(st.kind==="part"?"Learn · "+st.name:st.name)}${st.sub&&st.kind!=="slide"?` · <span>${esc(st.sub)}</span>`:""}`;
+    $("#pres .pr-where").innerHTML=`<b>${esc(st.stage)}</b> · ${esc(st.kind==="part"?"Learn · "+st.name:st.name)}${st.sub&&st.kind!=="slide"?` · <span>${esc(st.sub)}</span>`:""}${P.pages?` · <span>page ${P.page+1} of ${P.pages.length}</span>`:""}`;
     $("#pres .pr-dots").innerHTML=inStage.map((s,k)=>`<button type="button" class="pr-dot" data-go="${P.steps.indexOf(s)}" aria-current="${k===pos}" title="${esc(s.name)}"><span>${esc(s.kind==="part"?"Q"+(s.k+1):s.short)}</span></button>`).join("");
     const prev=P.steps[P.idx-1],next=P.steps[P.idx+1];
     const bk=$("#pres .pr-back"),nx=$("#pres .pr-next");
-    bk.disabled=!prev;nx.innerHTML=next?(next.t!==st.t?"Next: "+esc(next.stage)+" ▶":"Next ▶"):"Finish ✓";
+    const morePage=P.pages&&P.page<P.pages.length-1;
+    bk.disabled=!prev&&!(P.pages&&P.page>0);nx.innerHTML=morePage?"Next page ▶":next?(next.t!==st.t?"Next: "+esc(next.stage)+" ▶":"Next ▶"):"Finish ✓";
     bk.innerHTML="◀ Back";
   }
   function jump(){
@@ -74,7 +109,7 @@
     j.innerHTML=`<div class="pr-jcard"><div class="pr-jh"><b>Go to</b><button type="button" class="btn" data-jx>✕ Close</button></div>`+P.stages.map(s=>`<div class="pr-jst"><h3>${esc(s.label)}</h3><div class="pr-jgrid">${P.steps.map((x,i)=>[x,i]).filter(([x])=>x.t===s.t).map(([x,i])=>`<button type="button" class="pr-jb" data-go="${i}" aria-current="${i===P.idx}"><b>${esc(x.kind==="part"?"Learn · "+x.name:x.name)}</b>${x.sub?`<span>${esc(x.sub)}</span>`:""}</button>`).join("")}</div></div>`).join("")+`</div>`;
     j.hidden=false;
   }
-  async function open(){
+  async function open(startAt){
     if(P)return;const start=curStage();if(!start)return;
     const ov=D.createElement("div");ov.id="pres";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Present lesson");
     const title=($(".deck-hero h1")||{}).textContent||"";
@@ -90,20 +125,34 @@
     ov.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){$("#pres .pr-jump").hidden=true;go(+g.dataset.go);return}
       if(e.target.closest(".pr-x")||e.target.closest("[data-jx]")&&false)close();
       if(e.target.closest("[data-jx]")){$("#pres .pr-jump").hidden=true}
-      if(e.target.closest(".pr-back"))go(P.idx-1);
-      if(e.target.closest(".pr-next")){if(P.idx>=P.steps.length-1)close();else go(P.idx+1)}
+      if(e.target.closest(".pr-back"))back();
+      if(e.target.closest(".pr-next"))next();
       if(e.target.closest(".pr-jbtn"))jump();
       });
-    D.addEventListener("click",e=>{if(P&&P.ph&&P.ph.contains(e.target)){setTimeout(fit,80);setTimeout(fit,450)}});
-    await go(first<0?0:first);
+    PARK_HASH=location.hash;
+    await go(startAt!=null&&startAt>=0?startAt:(first<0?0:first));
   }
   let P_FS=false;
-  function close(){if(!P)return;if(P_FS){P_FS=false;try{const x=D.exitFullscreen||D.webkitExitFullscreen;if((D.fullscreenElement||D.webkitFullscreenElement)&&x)x.call(D)}catch(e){}}restore();const ov=$("#pres");if(ov)ov.remove();D.documentElement.classList.remove("presenting");P=null}
+  function close(keepFS){if(!P)return;if(P_FS&&!keepFS){P_FS=false;try{const x=D.exitFullscreen||D.webkitExitFullscreen;if((D.fullscreenElement||D.webkitFullscreenElement)&&x)x.call(D)}catch(e){}}restore();const ov=$("#pres");if(ov)ov.remove();D.documentElement.classList.remove("presenting");P=null}
   D.addEventListener("keydown",e=>{if(!P)return;if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))&&e.key!=="Escape")return;
     if(e.key==="Escape"){const j=$("#pres .pr-jump");if(j&&!j.hidden)j.hidden=true;else close();e.preventDefault()}
-    else if(e.key==="ArrowRight"||e.key==="PageDown"){go(P.idx+1);e.preventDefault()}
-    else if(e.key==="ArrowLeft"||e.key==="PageUp"){go(P.idx-1);e.preventDefault()}},true);
-  addEventListener("hashchange",()=>{if(P)close()});
+    else if(e.key==="ArrowRight"||e.key==="PageDown"){next();e.preventDefault()}
+    else if(e.key==="ArrowLeft"||e.key==="PageUp"){back();e.preventDefault()}},true);
+  D.addEventListener("click",e=>{if(P&&P.ph&&P.ph.contains(e.target)){setTimeout(fit,80);setTimeout(fit,450)}});
+  /* a button that leaves the lesson (exam questions, a simulation page …): keep the place and offer a way back */
+  let PARK=null;
+  addEventListener("hashchange",()=>{
+    if(!P)return;const at=P.idx;close(true);
+    const wasHidden=D.documentElement.classList.contains("side-hide");D.documentElement.classList.add("side-hide");
+    PARK={hash:PARK_HASH,idx:at,wasHidden};let b=$("#presback");
+    if(!b){b=D.createElement("button");b.type="button";b.id="presback";b.className="btn pri";D.body.appendChild(b)}
+    b.innerHTML="◀ Back to the lesson";b.hidden=false;
+    /* exam questions: switch to the one-question-at-a-time class view */
+    setTimeout(()=>{const cv=$$("main button").find(x=>/^Class view/.test(x.textContent.trim()));if(cv&&cv.getAttribute("aria-pressed")!=="true")cv.click()},700);
+    b.onclick=async()=>{const k=PARK;b.hidden=true;PARK=null;if(!k)return;if(!k.wasHidden)D.documentElement.classList.remove("side-hide");location.hash=k.hash;await wait(700);await open(k.idx)};
+  });
+  addEventListener("hashchange",()=>{const b=$("#presback");if(b&&!b.hidden&&PARK&&location.hash===PARK.hash){b.hidden=true;if(!PARK.wasHidden)D.documentElement.classList.remove("side-hide");PARK=null}});
+  let PARK_HASH="";
 
   /* the ▶ Present button beside the lesson tabs */
   function inject(){

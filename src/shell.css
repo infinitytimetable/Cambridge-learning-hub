@@ -282,3 +282,8 @@ html.presenting #tmr{top:4px!important;right:6px!important;transform:scale(.72)!
 html.presenting .gl-pop,html.presenting #x4ann,html.presenting #x4annov,html.presenting .x4annhint,html.presenting #hstoast{z-index:9700!important}
 html.presenting #x4annov{position:fixed!important}
 #pres{background:transparent!important;z-index:9002}
+.pres-wrap .pres-hide,.pres-wrap .pres-simhide{display:none!important}
+.pres-wrap.pres-sim [data-x4simhost]>div,.pres-wrap.pres-sim [data-x4simv]>div{max-width:none!important}
+.pres-wrap.pres-sim .x4simbox{border:0;padding:0;background:transparent}
+#presback{position:fixed;left:16px;bottom:16px;z-index:9800;min-height:52px;padding:0 24px;border-radius:999px;font-size:calc(17*var(--u));font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#presback[hidden]{display:none}

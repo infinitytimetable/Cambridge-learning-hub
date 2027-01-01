@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "5.0.1",
+ "version": "5.1",
  "date": "2027-01-01",
  "minSetup": "4.0",
- "notes": "Present mode now fills the whole screen: the board goes full screen, each screen's content grows to fill the space, the buttons at the bottom are smaller and the timer sits in the top-right corner.",
+ "notes": "Present mode: simulations fill the screen, long question lists show a page at a time, exam questions open one at a time with a Back to the lesson button. Fixed: Open simulation sometimes did nothing after switching lesson tabs.",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "101f7a7c478efaa1d9118604b64034b820a76e396ea01bb6e2af6c9783067a0f",
-   "size": 45818306
+   "sha256": "34d5f73c41604774ac3472d6869ec4497cac6a532eff196e4e30f95cc10fb3f9",
+   "size": 45823282
   },
   {
    "name": "picker.html",

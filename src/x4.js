@@ -210,6 +210,8 @@ ${M.th?`<div><b>Topic hook</b><p class="mute">Shown automatically on the first l
 /* ---------- binding ---------- */
 let scrollFn=null,ro=null;
 function bind(p){
+  (p._x4l||[]).forEach(([t,f])=>p.removeEventListener(t,f));p._x4l=[];const pOn=(t,f)=>{p.addEventListener(t,f);p._x4l.push([t,f])};
+  if(window._x4out){document.removeEventListener("click",window._x4out);window._x4out=null}
   const {M,ctx}=CUR,S=M.S,T=M.T,hdr=document.getElementById("x4hdr");
   const fillHdr=()=>{const s=document.getElementById("x4secs"),o=document.getElementById("x4opts");if(s)s.innerHTML=stripHTML();if(o)o.innerHTML=optsHTML()};
   fillHdr();
@@ -221,15 +223,15 @@ function bind(p){
       setTimeout(()=>{const ex=p.querySelector("#x4-explain");if(ex)ex.scrollIntoView({block:"start"});setTimeout(()=>GL.flash(p.querySelector("#x4notes"),g.term),350)},120)}
     else showPart(CUR.part,false)}
   const echo=()=>{const b=p.querySelector("#x4back"),t=p.querySelector("#x4ideas");if(b)b.textContent=(t&&t.value)||"(nothing written yet)"};echo();
-  p.addEventListener("input",e=>{
+  pOn("input",e=>{
     const t=e.target;
     if(t.id==="x4ideas"){S.ideas=t.value;sv(S);echo()}
     else if(t.dataset.x4t){S.t=S.t||{};const v=parseInt(t.value,10);if(isNaN(v))return;S.t[t.dataset.x4t]=v;sv(S);recalc(false)}
     else if(t.id==="x4am"){const a=curAct(M);const v=parseInt(t.value,10);if(a&&v>0){a.m=v;S.am=S.am||{};S.am[M.acts.indexOf(a)]=v;sv(S);recalc(false)}}
   });
   if(S.am)Object.keys(S.am).forEach(k=>{if(M.acts[k])M.acts[k].m=S.am[k]});
-  p.addEventListener("change",e=>{if(e.target.id==="x4conn"){S.conn=e.target.checked;sv(S);p.querySelector("#x4connb").hidden=!S.conn;recalc(true)}});
-  p.addEventListener("click",e=>{
+  pOn("change",e=>{if(e.target.id==="x4conn"){S.conn=e.target.checked;sv(S);p.querySelector("#x4connb").hidden=!S.conn;recalc(true)}});
+  pOn("click",e=>{
     const b=e.target.closest("button,li,a");if(!b||!p.contains(b))return;
     const d=b.dataset;
     if(d.x4rev){const r=p.querySelector("#"+d.x4rev);r.classList.add("open");if(d.x4rev==="x4rv-h"){S.hopen=1;sv(S)}const sh=r.querySelector("[data-x4simv]");if(sh&&!sh.firstChild&&typeof simMount!=="undefined")simMount(sh,sh.dataset.x4simv);reproj(r.closest("section").id)}
@@ -259,7 +261,7 @@ function bind(p){
     else if(d.x4goto){e.preventDefault();const t=document.getElementById(d.x4goto);if(t){t.scrollIntoView({behavior:"smooth",block:"start"});if(d.x4goto==="x4-explain"&&T&&!CUR.tstarted){CUR.tstarted=1;startTask()}}}
   };
   if(hdr){hdr.onclick=hc}
-  document.addEventListener("click",outside);
+  document.addEventListener("click",outside);window._x4out=outside;
   function recalc(full,keepMenu){CUR.P=plan(M,ctx);const P=CUR.P;
     p.querySelectorAll("[data-x4t]").forEach(i=>{if(document.activeElement!==i)i.value=P[i.dataset.x4t]});
     const s=document.getElementById("x4secs");if(s)s.innerHTML=stripHTML();
