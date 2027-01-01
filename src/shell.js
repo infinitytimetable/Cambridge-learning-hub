@@ -28,6 +28,8 @@
     sw:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     tmbtn:'<path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/>',
     ttbtn:'<path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/><path d="M3 21h18"/>',
+    draw:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    backup:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
     dot:'<circle cx="12" cy="12" r="3"/>'
   };
   const icon=k=>S+(P[k]||P.dot)+'</svg>';
@@ -62,12 +64,35 @@
     sideToggle(document.documentElement.classList.contains("side-hide"));
   }
   window.HUBSIDE=sideToggle;
+  const GROUPS=[["",["home"]],["Teaching",["plan","assess","overview","progress","ibl"]],["Resources",["cards","papers","studypack","library","practicals","sims"]],["More",["games","jokes","help"],1]];
+  function group(h){
+    const nav=h.querySelector(".nav");if(!nav||nav.dataset.grouped)return;nav.dataset.grouped="1";
+    const sw=nav.querySelector("#sw");const frag=[];if(sw)frag.push(sw);
+    const used=new Set();
+    GROUPS.forEach(([name,keys,extra])=>{const items=keys.map(k=>nav.querySelector('a[data-k="'+k+'"]')).filter(Boolean);if(!items.length)return;
+      if(name){const hd=document.createElement(extra?"button":"div");hd.className="side-h";hd.textContent=name;if(extra){hd.type="button";hd.setAttribute("aria-expanded","false");hd.onclick=()=>{const on=document.documentElement.classList.toggle("side-more");hd.setAttribute("aria-expanded",String(on));try{localStorage.setItem("hubmore",on?"1":"")}catch(e){}}}frag.push(hd)}
+      items.forEach(a=>{used.add(a);if(extra)a.classList.add("side-extra");frag.push(a)})});
+    [...nav.children].forEach(c=>{if(!used.has(c)&&c!==sw&&!c.classList.contains("side-h"))frag.push(c)});
+    frag.forEach(c=>nav.appendChild(c));
+    try{if(localStorage.getItem("hubmore")==="1"){document.documentElement.classList.add("side-more");const b=nav.querySelector("button.side-h");if(b)b.setAttribute("aria-expanded","true")}}catch(e){}
+    /* make sure "More" opens itself when one of its pages is open */
+    const cur=nav.querySelector("a.side-extra[aria-current=page]");if(cur)document.documentElement.classList.add("side-more");
+  }
+  function tools(h){
+    if(!h.querySelector(".side-tools")){const t=document.createElement("div");t.className="side-h side-tools";t.textContent="Tools";h.appendChild(t)}
+    if(!document.getElementById("sbdraw")){const d=document.createElement("button");d.type="button";d.id="sbdraw";d.className="sb-item";d.innerHTML=icon("draw")+'<span class="lbl">Draw on screen</span>';d.title="Draw on screen";
+      d.onclick=()=>{const o=document.getElementById("x4a-open");if(o)o.click();setTimeout(()=>d.setAttribute("aria-pressed",String(!!document.querySelector(".x4ann.on"))),50)};h.appendChild(d)}
+    if(!document.getElementById("sbbackup")){const b=document.createElement("button");b.type="button";b.id="sbbackup";b.className="sb-item";b.hidden=true;b.innerHTML=icon("backup")+'<span class="lbl">Back up now</span><span class="dot"></span>';h.appendChild(b)}
+  }
+  /* back-up reminder: a red item in the menu instead of a bar over the lesson (phones keep the bar) */
+  function backupDue(msg,fn){if(innerWidth<=700)return false;const b=document.getElementById("sbbackup");if(!b)return false;b.hidden=false;b.title=msg;b.onclick=()=>{b.hidden=true;fn()};return true}
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#x4a-open")){const d=document.getElementById("sbdraw");setTimeout(()=>d&&d.setAttribute("aria-pressed",String(!!document.querySelector(".x4ann.on"))),50)}});
   function start(){
     try{if(typeof HUB!=="undefined"&&!HUB.teacher)document.documentElement.classList.add("learner")}catch(e){}
     const h=document.querySelector("header.top");if(!h)return;
     if(document.body.classList.contains("tabs-hidden"))document.documentElement.classList.add("side-mini");
-    burger(h);run();new MutationObserver(()=>run()).observe(h,{childList:true,subtree:true,characterData:true});
+    burger(h);group(h);tools(h);run();new MutationObserver(()=>run()).observe(h,{childList:true,subtree:true,characterData:true});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(start,60));else setTimeout(start,60);
-  window.HUBSHELL={run,icon};
+  window.HUBSHELL={run,icon,backupDue};
 })();

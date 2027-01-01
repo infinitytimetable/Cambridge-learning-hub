@@ -444,7 +444,7 @@ function init(){
   checkPerm(false).then(()=>{
     const B=SET.backup;
     if(B.remind>0){const days=B.last?(Date.now()-B.last)/864e5:99;
-      if(days>=B.remind)setTimeout(()=>toast(B.last?"It has been "+Math.floor(days)+" days since your last back-up.":"You have not backed up this hub yet.",{t:"Back up now",f:()=>backupNow("manual")},0),2500)}
+      if(days>=B.remind)setTimeout(()=>{const m=B.last?"It has been "+Math.floor(days)+" days since your last back-up.":"You have not backed up this hub yet.";if(!(window.HUBSHELL&&HUBSHELL.backupDue&&HUBSHELL.backupDue(m,()=>backupNow("manual"))))toast(m,{t:"Back up now",f:()=>backupNow("manual")},0)},2500)}
     else if(DIR&&PERM==="prompt")setTimeout(()=>toast("Your save folder needs permission again.",{t:"Reconnect folder",f:reconnect},0),2500);
   });
   window.addEventListener("hashchange",tmrDraw);

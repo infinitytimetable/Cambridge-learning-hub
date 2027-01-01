@@ -128,3 +128,86 @@ html.learner .x4hdr .hdr-2:has(> #x4secs:empty):has(> #x4opts:empty):has(> #x4do
 @media (max-width:900px){.deck-hero{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pill crumb" "h1 h1" "btns btns" "meta meta" "syl syl"}.deck-hero .herotop>.row{justify-content:flex-start}}
 .deck-hero>details{justify-self:end;text-align:left;max-width:100%}
 .deck-hero>details[open]{grid-column:1/-1;justify-self:stretch}
+
+/* ===================== v4.9 polish ===================== */
+/* 2+3. one embedded modern font for every look (unless a font is chosen in Settings) */
+:root[data-look][data-font="default"],:root[data-look]:not([data-font]){--f-display:"HubSans","Open Sans",Carlito,Calibri,system-ui,sans-serif;--f-body:"HubSans","Open Sans",Carlito,Calibri,system-ui,sans-serif}
+[data-look] h1,[data-look] h2,[data-look] h3,[data-look] .sl-title{letter-spacing:-.01em}
+
+/* 4. "Extended" colour follows each look */
+:root[data-look="clean"]:not([data-theme="dark"]){--pur:#0F766E;--purbg:#EAF6F4;--purline:#BFE3DD}
+:root[data-look="ocean"]:not([data-theme="dark"]){--pur:#B45309;--purbg:#FDF4E7;--purline:#F1D5AE}
+:root[data-look="forest"]:not([data-theme="dark"]){--pur:#9A5B00;--purbg:#FBF4E4;--purline:#EBD6A9}
+:root[data-look="royal"]:not([data-theme="dark"]){--pur:#B4235A;--purbg:#FCEDF2;--purline:#F2C5D5}
+:root[data-look="slate"]:not([data-theme="dark"]){--pur:#1D4ED8;--purbg:#EDF2FD;--purline:#C7D5F5}
+
+/* 8. a proper neutral dark mode for all looks */
+:root[data-theme="dark"][data-look]{--bg:#0F1419;--surface:#171E26;--surface2:#1E2731;--ink:#E8EDF2;--muted:#9AA7B4;--line:#2A3540;
+  --dk:#1C2A3A;--dk2:#243447;--mint:#1A2633;--mintline:#2E4052;--x4ts:#1E2C3B;--x4cov:#1C2A3A;--x4t:var(--accent);
+  --pur:#C9B8FF;--purbg:#231F33;--purline:#3D3560;--blubg:#16212D;--bluline:#2C4057;--peach:#2A1D18;--peach2:#38251E;--peachline:#5A3A2E;
+  --good-bg:#15321F;--bad-bg:#3A1F1D;--warn-bg:#352C12;--shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3);
+  --sb-bg:#131A21;--sb-ink:#DCE3EA;--sb-muted:#8E9BA8;--sb-line:#25303B;--sb-hov:#1C252F;--sb-act:#243447;--sb-logo:#8AB4F8}
+:root[data-theme="dark"][data-look="clean"]{--accent:#8AB4F8;--accent-ink:#0B1A2E;--sb-act-ink:#A8C7FA}
+:root[data-theme="dark"][data-look="ocean"]{--accent:#5CC8D8;--accent-ink:#04242B;--sb-act-ink:#7DD8E5;--sb-logo:#5CC8D8}
+:root[data-theme="dark"][data-look="forest"]{--accent:#6FCF97;--accent-ink:#06261A;--sb-act-ink:#8EDDB0;--sb-logo:#6FCF97}
+:root[data-theme="dark"][data-look="royal"]{--accent:#B69CFF;--accent-ink:#1B0F3A;--sb-act-ink:#CBB8FF;--sb-logo:#B69CFF;--pur:#F49AB8;--purbg:#331B26;--purline:#5C2F42}
+:root[data-theme="dark"][data-look="slate"]{--accent:#F5B041;--accent-ink:#2A1A00;--sb-act-ink:#F8C471;--sb-logo:#F5B041;--pur:#93B4FF;--purbg:#1A2238;--purline:#2F3D63}
+
+/* 1. lesson tabs and timer share one row */
+.x4hdr{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+.x4hdr .hdr-1{flex:1 1 auto;min-width:0;padding-bottom:8px}
+.x4hdr .hdr-2{flex:0 1 auto;margin-left:auto;min-height:0;padding:6px 8px}
+.x4hdr .hdr-2:has(> #x4secs:not(:empty)){flex-basis:100%}
+.x4hdr.compact .hdr-2{flex-basis:100%}
+
+/* 7. calmer slide headings, more content on screen */
+.sl-title{font-size:clamp(calc(22*var(--u)),2.3vw,calc(30*var(--u)))!important;margin:4px 0 6px!important;line-height:1.2}
+.slide{margin-top:12px;padding:clamp(14px,1.8vw,24px) clamp(16px,2vw,28px)}
+.slide .lead{margin-top:2px;font-size:calc(16.5*var(--u))}
+.sl-top{margin-bottom:2px}
+
+@media screen and (min-width:701px){
+  /* 6. tidy top of the menu: ☰ + subject on one row, clock as one small line */
+  header.top .logo{order:-3;margin:0 0 0 46px!important;margin-top:-46px!important;padding:2px 0 8px!important;border-bottom:0;min-height:44px;align-items:center}
+  header.top .logo .cell{width:calc(36*var(--u));height:calc(36*var(--u));font-size:calc(14*var(--u))}
+  header.top .logo .cell small{font-size:calc(7*var(--u))}
+  header.top .logo b{font-size:calc(14.5*var(--u))!important}
+  header.top .logo>span:last-child>span{font-size:calc(11*var(--u))}
+  html:not(.side-mini) header.top #sbtog+#hclock{margin:0!important}
+  header.top #hclock{order:-2!important;flex-direction:row!important;align-items:baseline!important;gap:8px;padding:4px 12px 10px!important;border-bottom:1px solid var(--sb-line);margin:0 0 6px!important}
+  header.top #hclock b{font-size:calc(15*var(--u))!important}
+  html.side-mini header.top .logo{margin:0!important;justify-content:center}
+  /* 5. grouped menu */
+  header.top .side-h{order:0;display:flex;align-items:center;justify-content:space-between;margin:10px 4px 2px 14px;font:700 calc(11*var(--u))/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--sb-muted);background:none;border:0;padding:4px 0;cursor:default;text-align:left}
+  header.top .nav .side-h:first-child{margin-top:2px}
+  header.top button.side-h{cursor:pointer;width:calc(100% - 18px)}
+  header.top button.side-h::after{content:"▸";font-size:1.1em;transition:transform .15s}
+  html.side-more header.top button.side-h::after{transform:rotate(90deg)}
+  html:not(.side-more) header.top .nav a.side-extra{display:none!important}
+  html.side-mini header.top .side-h{display:none}
+  html.side-mini header.top .nav a.side-extra{display:flex!important}
+  header.top .side-sep{display:none}
+  header.top .side-tools{order:1}
+  header.top>button.theme,header.top>button.sb-item{order:2}
+  #tabbtn{order:9!important}
+  header.top>#sbdraw,header.top>#sbbackup{display:flex!important;align-items:center;gap:14px;min-height:calc(38*var(--u));padding:0 14px;border:0;border-radius:0 999px 999px 0;margin-left:-10px;width:calc(100% + 10px);background:transparent;color:var(--sb-muted);font:500 calc(14.5*var(--u))/1.2 var(--f-body);cursor:pointer;text-align:left}
+  header.top>#sbdraw:hover,header.top>#sbbackup:hover{background:var(--sb-hov)}
+  header.top>#sbdraw[aria-pressed="true"]{background:var(--sb-act);color:var(--sb-act-ink)}
+  header.top>#sbbackup{color:#C0392B;font-weight:700}
+  :root[data-theme="dark"] header.top>#sbbackup{color:#FF8A7A}
+  header.top>#sbbackup[hidden]{display:none!important}
+  header.top>#sbbackup .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;margin-left:auto}
+  html.side-mini header.top>#sbdraw,html.side-mini header.top>#sbbackup{justify-content:center;padding:0;margin-left:0;width:100%;border-radius:12px}
+  html.side-mini header.top>#sbbackup .dot{display:none}
+  /* 9. pen: the menu button opens it; the floating ✎ only shows while drawing */
+  .x4ann:not(.on){display:none!important}
+  .x4ann.on{left:calc(var(--sbw) + 6px);top:50%;bottom:auto;transform:translateY(-50%)}
+  html.side-mini .x4ann.on{left:calc(var(--sbmini) + 6px)}
+  html.side-hide .x4ann.on{left:8px}
+}
+.sl-title{font-size:clamp(calc(20*var(--u)),1.9vw,calc(27*var(--u)))!important}
+@media screen and (min-width:701px){
+  header.top .nav a,header.top>button.theme{font-weight:400!important}
+  header.top .nav a[aria-current="page"]{font-weight:700!important}
+}
+@media (max-width:700px){header.top .side-h,header.top #sbdraw,header.top #sbbackup,header.top #sbtog{display:none!important}header.top .nav a.side-extra{display:revert}}

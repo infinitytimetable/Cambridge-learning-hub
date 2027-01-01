@@ -48,7 +48,7 @@ build_one(){
     fi
     echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&family=Carlito:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@400;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800&family=Merriweather:wght@400;700&family=Open+Sans:wght@400;600;700&display=swap">'
     echo '<style>'
-    cat style.css x4.css shell.css
+    cat style.css x4.css hubfont.css shell.css
     echo '</style>'
     cat body.html
     echo '<script>'

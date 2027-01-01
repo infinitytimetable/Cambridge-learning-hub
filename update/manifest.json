@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "4.8.1",
+ "version": "4.9",
  "date": "2027-01-01",
  "minSetup": "4.0",
- "notes": "Thin lesson banner at the top of each lesson, and a ☰ button at the top of the side menu to hide it or bring it back.",
+ "notes": "Polish: grouped side menu, one built-in font for every look (works offline), Extended colours that match each look, cleaner dark mode, lesson tabs and timer on one row, smaller slide headings, back-up reminder moved into the menu, Draw on screen in the menu.",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "db9950eed64cd3dbb0e2f5b544ea2ff832f37e37e6df8319afa68904076a949f",
-   "size": 45706186
+   "sha256": "ae5896aef494dffd86056e9d9add307ed31f016d602a2753a659d6f0aa52aa85",
+   "size": 45800030
   },
   {
    "name": "picker.html",
