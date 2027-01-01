@@ -1,0 +1,5 @@
+/* Chosen look (colour scheme) applied before the page draws: clean (default), ocean, forest, royal, slate */
+(function(){var l="clean";try{l=localStorage.getItem("hublook")||"clean"}catch(e){}
+document.documentElement.setAttribute("data-look",l);
+
+try{if(localStorage.getItem("hubtabs")==="1")document.documentElement.classList.add("side-mini")}catch(e){}})();

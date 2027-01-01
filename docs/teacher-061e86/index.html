@@ -26,6 +26,11 @@
   window.LOTS_SCREEN={board:board,pick:pick,width:W,cssW:cw,cssH:ch,physW:pw,physH:ph,dpr:d};
   if(board)document.documentElement.classList.add("is-board");
 })();
+/* Chosen look (colour scheme) applied before the page draws: clean (default), ocean, forest, royal, slate */
+(function(){var l="clean";try{l=localStorage.getItem("hublook")||"clean"}catch(e){}
+document.documentElement.setAttribute("data-look",l);
+
+try{if(localStorage.getItem("hubtabs")==="1")document.documentElement.classList.add("side-mini")}catch(e){}})();
 </script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&family=Carlito:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@400;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800&family=Merriweather:wght@400;700&family=Open+Sans:wght@400;600;700&display=swap">
@@ -836,6 +841,103 @@ body:has(.x4hdr) header.top{position:static}
 .rqu{border-bottom:1px solid var(--line)}.rqu:last-child{border-bottom:0}
 .rqu>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;cursor:pointer}
 .rqu>summary .set-chk{margin:0}.rql{display:flex;flex-direction:column;gap:2px;padding:0 12px 10px 34px}.rql .set-chk{margin:2px 0}
+/* ===== v4.8 side menu + looks ===== */
+:root{--sbw:calc(236px + 24px*(var(--fs) - 1));--sbmini:calc(64px + 8px*(var(--fs) - 1));
+  --sb-bg:#FFFFFF;--sb-ink:#3C4043;--sb-muted:#5F6368;--sb-line:#E3E6EA;--sb-hov:#F1F3F4;--sb-act:#E8F0FE;--sb-act-ink:#1A56C4;--sb-logo:#1A56C4}
+/* looks (light) */
+:root[data-look="clean"][data-font="default"]{--f-display:"Open Sans",Carlito,Calibri,system-ui,sans-serif;--f-body:"Open Sans",Carlito,Calibri,system-ui,sans-serif}
+/* looks apply in light mode; dark mode keeps the dark palette with a dark side menu */
+:root[data-look="clean"][data-theme="light"]{--bg:#F6F8FB;--surface:#FFFFFF;--surface2:#EEF2F7;--ink:#1F2933;--muted:#5B6773;--line:#DDE3EA;
+  --accent:#1A56C4;--dk:#1A3A6B;--dk2:#24497F;--mint:#EAF1FC;--mintline:#C9D9F2;--amber:#F4B400;--x4ts:#E8F0FE;--x4cov:#1A3A6B}
+:root[data-look="ocean"][data-theme="light"]{--bg:#F2F8FA;--surface2:#E3F0F4;--accent:#0B7285;--dk:#0B4F60;--dk2:#0E6176;--mint:#E3F3F6;--mintline:#B8DCE4;--amber:#FFB547;--x4ts:#DDF0F4;--x4cov:#0B4F60;
+  --sb-bg:#0B4F60;--sb-ink:#D9EEF3;--sb-muted:#9CC7D2;--sb-line:#1A6678;--sb-hov:#0E6176;--sb-act:#FFFFFF;--sb-act-ink:#0B4F60;--sb-logo:#FFFFFF}
+:root[data-look="forest"][data-theme="light"]{--bg:#F3F7F3;--surface2:#E5F0E6;--accent:#2E7D4F;--dk:#1E4D33;--dk2:#276142;--mint:#E6F2E9;--mintline:#BFDCC8;--amber:#F2A93B;--x4ts:#E1F0E5;--x4cov:#1E4D33;
+  --sb-bg:#FFFFFF;--sb-ink:#2F3B33;--sb-muted:#5E6B62;--sb-line:#DCE6DE;--sb-hov:#EEF5EF;--sb-act:#DDEFE2;--sb-act-ink:#1E6B3F;--sb-logo:#2E7D4F}
+:root[data-look="royal"][data-theme="light"]{--bg:#F7F5FB;--surface2:#EEE9F7;--accent:#6A3FB5;--dk:#3B2370;--dk2:#4B2E8A;--mint:#F0EAFA;--mintline:#D8CBF0;--amber:#F2B33D;--x4ts:#EEE6FA;--x4cov:#3B2370;
+  --sb-bg:#3B2370;--sb-ink:#E9E1F7;--sb-muted:#B7A6DA;--sb-line:#52388A;--sb-hov:#4B2E8A;--sb-act:#FFFFFF;--sb-act-ink:#3B2370;--sb-logo:#FFFFFF}
+:root[data-look="slate"][data-theme="light"]{--bg:#F4F5F7;--surface2:#E9ECF0;--accent:#C26A0A;--dk:#1F2937;--dk2:#2B3646;--mint:#F3EFE8;--mintline:#E2D6C3;--amber:#F59E0B;--x4ts:#F7EEDF;--x4cov:#1F2937;
+  --sb-bg:#1F2937;--sb-ink:#E5E7EB;--sb-muted:#9CA3AF;--sb-line:#374151;--sb-hov:#2B3646;--sb-act:#F59E0B;--sb-act-ink:#1F2937;--sb-logo:#F59E0B}
+@media not all and (prefers-color-scheme:dark){
+:root[data-look="clean"]:not([data-theme="dark"]){--bg:#F6F8FB;--surface:#FFFFFF;--surface2:#EEF2F7;--ink:#1F2933;--muted:#5B6773;--line:#DDE3EA;
+  --accent:#1A56C4;--dk:#1A3A6B;--dk2:#24497F;--mint:#EAF1FC;--mintline:#C9D9F2;--amber:#F4B400;--x4ts:#E8F0FE;--x4cov:#1A3A6B}
+:root[data-look="ocean"]:not([data-theme="dark"]){--bg:#F2F8FA;--surface2:#E3F0F4;--accent:#0B7285;--dk:#0B4F60;--dk2:#0E6176;--mint:#E3F3F6;--mintline:#B8DCE4;--amber:#FFB547;--x4ts:#DDF0F4;--x4cov:#0B4F60;
+  --sb-bg:#0B4F60;--sb-ink:#D9EEF3;--sb-muted:#9CC7D2;--sb-line:#1A6678;--sb-hov:#0E6176;--sb-act:#FFFFFF;--sb-act-ink:#0B4F60;--sb-logo:#FFFFFF}
+:root[data-look="forest"]:not([data-theme="dark"]){--bg:#F3F7F3;--surface2:#E5F0E6;--accent:#2E7D4F;--dk:#1E4D33;--dk2:#276142;--mint:#E6F2E9;--mintline:#BFDCC8;--amber:#F2A93B;--x4ts:#E1F0E5;--x4cov:#1E4D33;
+  --sb-bg:#FFFFFF;--sb-ink:#2F3B33;--sb-muted:#5E6B62;--sb-line:#DCE6DE;--sb-hov:#EEF5EF;--sb-act:#DDEFE2;--sb-act-ink:#1E6B3F;--sb-logo:#2E7D4F}
+:root[data-look="royal"]:not([data-theme="dark"]){--bg:#F7F5FB;--surface2:#EEE9F7;--accent:#6A3FB5;--dk:#3B2370;--dk2:#4B2E8A;--mint:#F0EAFA;--mintline:#D8CBF0;--amber:#F2B33D;--x4ts:#EEE6FA;--x4cov:#3B2370;
+  --sb-bg:#3B2370;--sb-ink:#E9E1F7;--sb-muted:#B7A6DA;--sb-line:#52388A;--sb-hov:#4B2E8A;--sb-act:#FFFFFF;--sb-act-ink:#3B2370;--sb-logo:#FFFFFF}
+:root[data-look="slate"]:not([data-theme="dark"]){--bg:#F4F5F7;--surface2:#E9ECF0;--accent:#C26A0A;--dk:#1F2937;--dk2:#2B3646;--mint:#F3EFE8;--mintline:#E2D6C3;--amber:#F59E0B;--x4ts:#F7EEDF;--x4cov:#1F2937;
+  --sb-bg:#1F2937;--sb-ink:#E5E7EB;--sb-muted:#9CA3AF;--sb-line:#374151;--sb-hov:#2B3646;--sb-act:#F59E0B;--sb-act-ink:#1F2937;--sb-logo:#F59E0B}
+}
+/* dark mode keeps each look's sidebar readable */
+:root[data-theme="dark"]{--sb-bg:#111A22;--sb-ink:#D7DEE5;--sb-muted:#93A1AE;--sb-line:#22303C;--sb-hov:#1A2631;--sb-act:#22384E;--sb-act-ink:#9CC3FF;--sb-logo:#9CC3FF}
+:root[data-theme="dark"][data-look="clean"]{--bg:#0E151C;--surface:#151F29;--surface2:#1B2834;--ink:#E6EBF0;--muted:#9AA8B5;--line:#263442;--accent:#7FB0FF;--accent-ink:#0B1A2E;--dk:#15304F;--dk2:#1C3C61;--mint:#15263A;--mintline:#27405E;--x4ts:#17283C;--x4cov:#15304F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sb-bg:#111A22;--sb-ink:#D7DEE5;--sb-muted:#93A1AE;--sb-line:#22303C;--sb-hov:#1A2631;--sb-act:#22384E;--sb-act-ink:#9CC3FF;--sb-logo:#9CC3FF}}
+
+/* bigger learning area */
+:root{--pagew:calc(1560px*var(--fs))}
+:root[data-width="wide"]{--pagew:100%}
+.notes,.ex,.ibl-box,.qlist,.pp{max-width:min(100%,110ch)}
+.lsum,.uhead p,.hero p{max-width:90ch}
+.fig{max-width:calc(640px*var(--fs))}
+main{padding-block:18px 12px}
+
+@media screen and (min-width:701px){
+  body{padding-left:calc(var(--sbw) + 20px);padding-right:20px;transition:padding-left .18s}
+  html.side-mini body{padding-left:calc(var(--sbmini) + 20px)}
+  body::before{display:none}
+  header.top{position:fixed!important;top:0;left:0;bottom:0;width:var(--sbw);margin:0!important;padding:10px 10px 14px!important;
+    display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;
+    background:var(--sb-bg)!important;color:var(--sb-ink);border:0;border-right:1px solid var(--sb-line)!important;z-index:40;transition:width .18s}
+  body.tabs-hidden header.top .nav,body.tabs-hidden header.top{display:flex!important}
+  header.top .logo{margin:2px 2px 10px;padding:6px 6px 12px;border-bottom:1px solid var(--sb-line);color:var(--sb-ink)!important;order:-2;zoom:1!important;min-width:0}
+  header.top .logo b{color:var(--sb-ink);font-size:calc(16*var(--u));white-space:normal;line-height:1.15}
+  header.top .logo span{color:var(--sb-muted)!important}
+  header.top .logo .cell{border-color:var(--sb-logo)!important;color:var(--sb-logo)!important;flex:none}
+  header.top #hclock{order:-3;display:flex!important;flex-direction:column;align-items:flex-start;padding:2px 10px 6px;color:var(--sb-muted);position:static!important;font-size:calc(12*var(--u));background:transparent!important;margin:0}
+  header.top #hclock b{color:var(--sb-ink);font-size:calc(18*var(--u))}
+  header.top .nav{display:flex!important;flex-direction:column;gap:2px;overflow:visible;order:0;width:auto;max-width:none}
+  header.top .nav a,header.top>button.theme{display:flex!important;align-items:center;gap:14px;width:100%;min-height:calc(42*var(--u))!important;height:auto!important;
+    padding:0 14px 0 14px!important;border:0!important;border-radius:0 999px 999px 0!important;margin-left:-10px;width:calc(100% + 10px);
+    background:transparent!important;color:var(--sb-ink)!important;font:600 calc(14.5*var(--u))/1.2 var(--f-body)!important;text-align:left;white-space:normal;text-decoration:none;cursor:pointer;box-shadow:none!important}
+  header.top .nav a:hover,header.top>button.theme:hover{background:var(--sb-hov)!important}
+  header.top .nav a[aria-current="page"],header.top>button.theme[aria-pressed="true"]{background:var(--sb-act)!important;color:var(--sb-act-ink)!important;font-weight:700!important}
+  header.top .ico{width:calc(21*var(--u));height:calc(21*var(--u));flex:none;opacity:.9}
+  header.top .lbl{overflow:hidden;padding-block:6px}
+  header.top>button.theme{order:2;font-weight:500!important;color:var(--sb-muted)!important;min-height:calc(38*var(--u))!important}
+  header.top>button.theme .ico{opacity:.8}
+  header.top .side-sep{order:1;height:1px;background:var(--sb-line);margin:10px 4px 8px;flex:none}
+  header.top #mnbtn{display:none!important}
+  header.top .dsp-btn{display:flex!important}
+  /* collapsed: icons only */
+  html.side-mini header.top{width:var(--sbmini);padding-inline:8px!important}
+  html.side-mini header.top .lbl,html.side-mini header.top .logo>span:last-child,html.side-mini header.top #hclock{display:none!important}
+  html.side-mini header.top .logo{justify-content:center;padding-inline:0}
+  html.side-mini header.top .nav a,html.side-mini header.top>button.theme{justify-content:center;padding:0!important;margin-left:0;width:100%;border-radius:12px!important}
+  /* overlays that used to sit under the header */
+  .x4hdr{left:auto}
+  .x4ann{left:calc(var(--sbw) + 6px);top:auto;bottom:14px;transform:none}
+  html.side-mini .x4ann{left:calc(var(--sbmini) + 6px)}
+  body{--annpad:0px}
+}
+/* cleaner surfaces */
+[data-look] .hero,[data-look] .uhead{border-radius:14px}
+[data-look="clean"] .top{box-shadow:none}
+[data-look] .btn.pri{border-radius:999px}
+[data-look] .tile,[data-look] .card,[data-look] .slide,[data-look] .pp{box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.lksw{display:inline-block;width:1.6em;height:1em;border-radius:4px;border:1px solid rgba(0,0,0,.18);margin-right:6px;vertical-align:-2px}
+[data-look] .hero h1{font-size:clamp(calc(30*var(--u)),4.4vw,calc(46*var(--u)));letter-spacing:-.01em;max-width:none}
+@media (min-width:701px){header.top #sw{margin-bottom:6px}}
+[data-look] .hero .btn:not(.pri),[data-look] .deck-hero .btn:not(.pri){border-color:rgba(255,255,255,.4)}
+@media (max-width:700px){header.top .ico{display:none}header.top .lbl{padding:0}}
+@media print{header.top .ico{display:none}body{padding-left:0!important}}
+/* roomier learning area: slimmer lesson banner, no empty strip under the lesson tabs */
+html.learner .x4hdr .hdr-2:has(> #x4secs:empty):has(> #x4opts:empty):has(> #x4dock:empty){display:none}
+.x4hdr .hdr-1{padding-bottom:8px}
+[data-look] .deck-hero{padding:clamp(18px,2.2vw,30px) clamp(20px,2.6vw,36px);gap:10px;border-radius:16px}
+[data-look] .deck-hero h1{font-size:clamp(calc(26*var(--u)),3.6vw,calc(40*var(--u)));max-width:none}
+[data-look] .deck-hero .sub{font-size:calc(17*var(--u));max-width:90ch}
+[data-look] .slide{padding-inline:clamp(16px,2vw,28px)}
 </style>
 <script>if(location.protocol==="file:")document.write('<script src="content.js"><\/script>')</script>
 <div class="page">
@@ -22837,6 +22939,112 @@ Z(19,[
   });
 })();
 
+/* ===== v4.8 syllabus gap fixes and fuller notes for thin lessons (from the Jan 2027 syllabus audit) ===== */
+(function(){
+const P=[
+/* ---------- Chemistry 0620 ---------- */
+["chem","11",2,{table:1},`<h4>Uses of the fractions</h4>
+<p>Each fraction is useful for a different job. Learn one use for every fraction, from the top of the column to the bottom.</p>
+<table><tr><th>Fraction</th><th>Main use</th></tr>
+<tr><td>Refinery gas</td><td>Gas used for heating and cooking (bottled gas)</td></tr>
+<tr><td>Gasoline (petrol)</td><td>Fuel used in cars</td></tr>
+<tr><td>Naphtha</td><td>Chemical feedstock: the raw material for making plastics, medicines and other chemicals</td></tr>
+<tr><td>Kerosene (paraffin)</td><td>Jet fuel for aircraft</td></tr>
+<tr><td>Diesel oil (gas oil)</td><td>Fuel used in diesel engines (lorries, buses, tractors, trains)</td></tr>
+<tr><td>Fuel oil</td><td>Fuel used in ships and home heating systems</td></tr>
+<tr><td>Lubricating oil</td><td>Lubricants, waxes and polishes</td></tr>
+<tr><td>Bitumen</td><td>Making roads and waterproofing roofs</td></tr></table>
+<div class="ex"><b>Worked example</b>Which fraction is used as a chemical feedstock, and what does that mean? Naphtha. A feedstock is a raw material that is turned into other chemicals, such as plastics and medicines, rather than being burned as a fuel.</div>
+<div class="key"><b>Memory trick</b>From the top: <b>R</b>efinery gas, <b>G</b>asoline, <b>N</b>aphtha, <b>K</b>erosene, <b>D</b>iesel, <b>F</b>uel oil, <b>L</b>ubricating oil, <b>B</b>itumen: "<b>R</b>eal <b>G</b>irls <b>N</b>ever <b>K</b>eep <b>D</b>irty <b>F</b>aces, <b>L</b>et's <b>B</b>athe".</div>
+<h4>Fossil fuels are non-renewable</h4>
+<p>Coal, natural gas and petroleum formed over millions of years from the remains of plants and sea creatures. We use them far faster than they form, so they will run out. Burning them also releases carbon dioxide, a greenhouse gas. This is why fractions such as naphtha are valuable for making materials, not only for burning.</p>`],
+["chem","12",5,{after:"Nitrate ions, NO"},`<h4>Sulfite ions, SO<sub>3</sub><sup>2−</sup></h4>
+<p>Add a few drops of <b>acidified aqueous potassium manganate(VII)</b> to the sample. If sulfite ions are present, the solution changes from <b>purple to colourless</b>.</p>
+<p>Sulfite is a reducing agent, so it reduces the purple manganate(VII) ions. Sulfate ions do not do this, so the test tells sulfite apart from sulfate.</p>
+<div class="key"><b>Exam tip</b>Give both colours: "purple to colourless". Writing only "it decolourises" may not get the mark, and never say "clear" when you mean colourless.</div>`,"prepend"],
+["chem","7",2,{after:"fully ionised"},`<div class="key"><b>Syllabus wording</b>A <b>strong acid</b> is an acid that is <b>completely dissociated</b> in aqueous solution. A <b>weak acid</b> is an acid that is <b>partially dissociated</b> in aqueous solution. "Dissociated" and "ionised" mean the same here: the acid molecules split up to release H<sup>+</sup> ions. Use the word "dissociated" in definitions.</div>`],
+["chem","11",1,{},`<h4>Drawing a displayed formula step by step</h4>
+<ol><li>Count the carbons from the stem (eth = 2, prop = 3 ...) and draw them in a row joined by single bonds.</li><li>Add the functional group: C=C for an alkene, –O–H for an alcohol, –COOH drawn as C with =O and –O–H for an acid.</li><li>Give every carbon four bonds by adding hydrogens.</li><li>Check: count each atom and compare with the molecular formula.</li></ol>
+<div class="ex"><b>Worked example</b>Draw ethanoic acid, CH<sub>3</sub>COOH. Two carbons. The first carbon has three H atoms. The second carbon has a double bond to one O and a single bond to an O–H. Check: C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>, with every carbon showing four bonds.</div>
+<h4>What type of compound is it?</h4>
+<table><tr><th>Clue</th><th>Type of compound</th><th>Example</th></tr>
+<tr><td>Name ends in <b>-ane</b>, formula fits C<sub>n</sub>H<sub>2n+2</sub></td><td>Alkane</td><td>propane, C<sub>3</sub>H<sub>8</sub></td></tr>
+<tr><td>Name ends in <b>-ene</b>, formula fits C<sub>n</sub>H<sub>2n</sub>, C=C in the displayed formula</td><td>Alkene</td><td>butene, C<sub>4</sub>H<sub>8</sub></td></tr>
+<tr><td>Name ends in <b>-ol</b>, –OH group</td><td>Alcohol</td><td>ethanol, C<sub>2</sub>H<sub>5</sub>OH</td></tr>
+<tr><td>Name ends in <b>-oic acid</b>, –COOH group</td><td>Carboxylic acid</td><td>propanoic acid, C<sub>2</sub>H<sub>5</sub>COOH</td></tr>
+<tr><td>Name is "…yl …oate", –COO– link</td><td>Ester</td><td>ethyl ethanoate, CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub></td></tr></table>
+<h4>Functional groups decide the reactions</h4>
+<p>All alkenes decolourise bromine water because they all have C=C. All carboxylic acids fizz with carbonates because they all have –COOH. The length of the chain changes physical properties such as boiling point, but the functional group decides the chemical reactions.</p>
+<div class="ex"><b>Worked example</b>Is C<sub>6</sub>H<sub>12</sub> saturated or unsaturated? It fits C<sub>n</sub>H<sub>2n</sub> (2 × 6 = 12), so it is an alkene. It contains a C=C bond, so it is unsaturated.</div>`],
+["chem","11",7,{},`<h4>Addition and condensation polymerisation compared (Extended)</h4>
+<table><tr><th></th><th>Addition</th><th>Condensation</th></tr>
+<tr><td>Monomers</td><td>One type, containing C=C</td><td>Usually two types, each with a functional group at both ends</td></tr>
+<tr><td>Other products</td><td>None: only the polymer forms</td><td>A small molecule, usually water, at every link</td></tr>
+<tr><td>Link in the chain</td><td>C–C</td><td>Amide –CONH– or ester –COO–</td></tr>
+<tr><td>Examples</td><td>poly(ethene), poly(propene), PVC</td><td>nylon, PET, proteins</td></tr></table>
+<h4>Why plastics are hard to get rid of</h4>
+<p>The properties that make plastics useful also make disposal difficult. Plastics are <b>strong, light, cheap and unreactive</b>, so they last for hundreds of years. Microorganisms cannot break them down (non-biodegradable), so they stay in landfill sites and build up in rivers and oceans, where animals swallow or get tangled in them and small pieces (microplastics) enter food chains. Burning releases carbon dioxide, and some plastics give toxic gases such as hydrogen chloride from PVC.</p>
+<div class="ex"><b>Worked example</b>Give two advantages and one disadvantage of recycling plastics. Advantages: saves crude oil (the raw material) and reduces plastic waste in landfill and oceans. Disadvantage: plastics must be collected and sorted by type, which costs money and energy.</div>`],
+/* ---------- Biology 0610 ---------- */
+["bio","20",3,{after:"Sustaining fish stocks"},`<h4>Conserving forests and fish: the syllabus methods</h4>
+<table><tr><th>Method</th><th>Forests</th><th>Fish stocks</th></tr>
+<tr><td><b>Education</b></td><td>Teach loggers and buyers about sustainable wood</td><td>Teach fishermen the laws and consumers which fish are sustainable</td></tr>
+<tr><td><b>Protected areas</b></td><td>National parks and reserves where logging is banned</td><td>Marine protected areas where fishing is banned, so stocks can recover</td></tr>
+<tr><td><b>Quotas</b></td><td>A limit on the number of trees that may be felled</td><td>A limit on the mass of each species that may be caught each year</td></tr>
+<tr><td><b>Replanting / restocking</b></td><td>Plant a new tree for each tree cut</td><td>Release young fish bred in hatcheries</td></tr>
+<tr><td><b>Closed seasons</b></td><td>–</td><td>No fishing during the breeding season</td></tr>
+<tr><td><b>Net type and mesh size</b></td><td>–</td><td>Nets with a large mesh let young, small fish escape so they can grow and breed</td></tr>
+<tr><td><b>Monitoring</b></td><td>Certification schemes track where wood comes from</td><td>Inspectors check catches and boats</td></tr></table>
+<div class="key"><b>Exam tip</b>Always explain <b>why</b> a method works. For mesh size: "young fish escape, reach breeding age and reproduce, so the population is maintained".</div>`],
+["bio","19",2,{after:"root nodules"},`<div class="ex"><b>Example</b>Bacteria called <b>Rhizobium</b> live in the <b>root nodules of legumes</b> such as beans, peas, groundnuts and clover. They fix nitrogen gas into ammonium compounds that the plant uses to make amino acids and proteins, and the plant gives the bacteria sugars. This is why farmers grow legumes to make soil more fertile.</div>`,"after-p"],
+["bio","7",3,{after:"Digestion of starch and protein in detail"},`<h4>Bile and emulsification (Extended)</h4>
+<p>Bile is made in the liver, stored in the gall bladder and released into the duodenum. It has no enzymes. It <b>emulsifies</b> fats and oils, breaking large droplets into many tiny droplets. This gives a much <b>larger surface area</b> for lipase to act on, so fats are digested faster.</p>
+<div class="key"><b>Exam tip</b>Bile does two jobs: it emulsifies fats (a physical change) and, because it is alkaline, it neutralises stomach acid. It does not digest fats itself.</div>`,"prepend"],
+["bio","7",3,{},`<h4>Where each enzyme works best</h4>
+<table><tr><th>Region</th><th>pH</th><th>Enzymes acting</th></tr>
+<tr><td>Mouth</td><td>about 7</td><td>Salivary amylase</td></tr>
+<tr><td>Stomach</td><td>about 2 (acid)</td><td>Pepsin (a protease)</td></tr>
+<tr><td>Duodenum and ileum</td><td>about 8 (slightly alkaline)</td><td>Pancreatic amylase, trypsin, lipase; maltase on the epithelium</td></tr></table>
+<h4>Structure of a villus (Extended)</h4>
+<ul><li>Finger-like folds, about 1 mm long, on the inner wall of the small intestine.</li><li>A surface layer of epithelium <b>one cell thick</b>, with <b>microvilli</b> on each cell.</li><li>A dense <b>capillary network</b> just under the epithelium.</li><li>A central <b>lacteal</b>, a lymph vessel.</li></ul>
+<div class="ex"><b>Worked example</b>Explain how the villus is adapted for absorption. Villi and microvilli give a large surface area. The thin epithelium gives a short diffusion distance. A good blood supply carries absorbed food away, keeping a steep concentration gradient.</div>`],
+["bio","9",3,{},`<h4>Identifying blood cells in photomicrographs (Extended)</h4>
+<table><tr><th>Cell</th><th>What to look for</th></tr>
+<tr><td>Red blood cell</td><td>The most numerous; biconcave disc, paler in the centre; <b>no nucleus</b></td></tr>
+<tr><td>Phagocyte</td><td>Larger cell; <b>lobed</b> nucleus; granular cytoplasm</td></tr>
+<tr><td>Lymphocyte</td><td>About the size of a red cell; <b>large round nucleus</b> that fills most of the cell; little cytoplasm</td></tr>
+<tr><td>Platelets</td><td>Tiny fragments between the cells, with no nucleus</td></tr></table>
+<h4>Fighting infection: who does what</h4>
+<ul><li><b>Phagocytes</b> move to the infection, engulf pathogens and digest them with enzymes.</li><li><b>Lymphocytes</b> make antibodies that stick to pathogens, destroying them or marking them for phagocytes.</li><li><b>Platelets</b> start clotting so pathogens cannot enter through a wound.</li></ul>
+<div class="ex"><b>Worked example</b>Suggest why the number of white blood cells rises during an infection. More phagocytes and lymphocytes are made to engulf pathogens and produce antibodies against them.</div>`],
+["bio","10",2,{},`<h4>The immune response step by step (Extended)</h4>
+<ol><li>A pathogen enters the body. Its antigens have a specific shape.</li><li>A lymphocyte with the matching receptor recognises the antigen.</li><li>That lymphocyte divides to make many identical lymphocytes, which release antibodies with a <b>complementary</b> shape.</li><li>Antibodies bind to the antigens. They destroy the pathogen directly or mark it so phagocytes engulf it.</li><li><b>Memory cells</b> stay in the blood. A second infection gives a faster, bigger antibody response, so the person does not become ill.</li></ol>
+<div class="ex"><b>Worked example</b>A graph shows antibody levels after a first and a second dose of a vaccine. Explain the difference. The second response is faster and larger because memory cells from the first dose recognise the antigen at once and quickly make many antibodies.</div>
+<div class="key"><b>Exam tip</b>A vaccine contains weakened or dead pathogens, or their antigens, <b>not</b> antibodies. A baby's protection from breast milk is passive because the antibodies were made by the mother.</div>`],
+/* ---------- Biology 9700 ---------- */
+["alevel","1",7,{after:"Prokaryotic cells are often described"},`<div class="key"><b>Syllabus points</b>A typical bacterium is <b>unicellular</b> (one cell is the whole organism) and is about <b>1–5 µm</b> in diameter, compared with about 10–100 µm for eukaryotic cells. Other features to name: a <b>cell wall containing peptidoglycan</b> (murein), circular DNA, 70S ribosomes, and sometimes plasmids, a capsule, pili and flagella.</div>`,"after-p"],
+["alevel","19",1,{},`<h4>Where the gene comes from (syllabus 19.1.3)</h4>
+<p>A gene to be transferred into an organism can be obtained in three ways:</p>
+<ul><li><b>Extracted from the DNA of a donor organism</b>, by cutting it out with restriction enzymes.</li><li><b>Made from mRNA</b> using <b>reverse transcriptase</b>: mRNA for the protein (plentiful in cells that make that protein) is copied into complementary DNA (cDNA). cDNA has no introns, so bacteria can express it.</li><li><b>Synthesised chemically from nucleotides</b>: if the amino acid sequence or base sequence is known, a machine joins nucleotides in the right order to build the gene. Codons can be chosen to suit the host, and sticky ends or promoters can be added at the same time.</li></ul>
+<div class="ex"><b>Worked example</b>Suggest one advantage of making a gene chemically rather than extracting it. No need to find the gene in the donor's genome; the gene has no introns; its sequence can be altered, for example to add restriction sites or codons the host uses efficiently.</div>`]
+];
+function findLesson(k,u,j){const S=(typeof SUBJ!=="undefined")&&SUBJ[k];if(!S)return null;const U=S.units.find(x=>String(x.n)===String(u));return U&&U.lessons&&U.lessons[j-1]}
+let n=0;
+P.forEach(([k,u,j,opt,html,mode])=>{
+  const l=findLesson(k,u,j);if(!l||typeof l.notes!=="string")return;
+  const tag='<!--g2:'+u+'.'+j+':'+n+'-->';n++;
+  if(l.notes.indexOf(tag)>=0)return;
+  html=tag+html;
+  if(opt.table){const m=l.notes.indexOf('<div class="key"><b>Exam tip</b>Learn one use');if(m>=0){l.notes=l.notes.slice(0,m)+html+l.notes.slice(m);return}}
+  if(opt.after){const i=l.notes.indexOf(opt.after);if(i>=0){
+    if(mode==="prepend"){const h=l.notes.lastIndexOf("<h4",i);if(h>=0){l.notes=l.notes.slice(0,h)+html+l.notes.slice(h);return}}
+    if(mode==="after-p"){const e=l.notes.indexOf("</p>",i),e2=l.notes.indexOf("</ul>",i);const c=[e<0?1e9:e+4,e2<0?1e9:e2+5];const end=Math.min(c[0],c[1]);if(end<1e9){l.notes=l.notes.slice(0,end)+html+l.notes.slice(end);return}}
+    const h=l.notes.indexOf("<h4",i+opt.after.length);if(h>=0){l.notes=l.notes.slice(0,h)+html+l.notes.slice(h);return}
+  }}
+  l.notes+=html;
+});
+})();
+
 /* Browser-app mode (Install.bat version): launch.ps1 scans the content folder and writes content.js (window.LOTS_CONTENT); this shim gives the page the same lotsDesktop API the Electron build had. */
 (function(){
   const C=typeof window!=="undefined"&&window.LOTS_CONTENT;
@@ -30825,6 +31033,7 @@ const a=document.getElementById("app"),T=HUB.teacher;
 const S=(h,b)=>`<section class="card" style="margin:14px 0;padding:18px 22px"><h2 style="margin:0 0 8px">${h}</h2>${b}</section>`;
 a.innerHTML=`<div class="crumb"><a href="#">Home</a> / Help</div><h1 class="ltitle">Help</h1><p class="lsum">A quick guide to using the LOTS Cambridge Learning Hub in class.</p>
 ${S("Teaching a lesson",`<ol><li>Open <b>Topics</b>, choose a subject, then a topic and a lesson.</li><li>Each lesson follows five stages: <b>Engage, Explore &amp; Explain, Practise, Play, Reflect</b>. Use the stage buttons at the top to move between them.</li><li><b>Explain</b> holds the notes and diagrams, shown in parts so they are readable on the smart board. Use <b>Project</b> on a slide to show it full screen.</li><li>Use <b>Projector</b> and <b>Display</b> in the top bar to enlarge text and change the look for the classroom.</li><li>Use the two-part <b>clock</b> to time the lesson and each activity.</li></ol>`)}
+${S("Side menu and looks (4.8)",`<p>All sections and buttons now sit in a <b>menu on the left</b>, like Google Classroom. Tap <b>Collapse menu</b> at the bottom of the menu to shrink it to icons and give the lesson the whole screen; tap it again to expand. Choose a colour scheme in <b>Settings → Display, theme and fonts → Look</b>: Clean (the default), Ocean, Forest, Royal or Slate. The choice is saved on this device. Dark mode still works with every look. On phones the compact top bar with the ☰ Menu button stays.</p>`)}
 ${S("Revision questions (4.3)",`<p>Open <b>Study tools → Revision questions</b>. Tick whole topics or open a topic to tick single lessons, choose how many multiple-choice and exam-style questions you want, give the paper a title and time, then download it as PDF or Word. Questions come first; the answers and mark scheme are at the end. Tick "A new random set each time" to get a different paper on every download. The school name and logo at the top can be changed right there.</p>`)}
 ${S("Key terms, glossary words and notes export (4.2)",`<ul><li><b>Key terms</b> appear in Engage, just before the success criteria. Learners say what each word means, then tap it to check. The exported PowerPoint has a matching slide where each meaning appears on a click.</li><li>In the notes, key words have a dotted underline. Tap one to see its meaning and the lesson it comes from. <b>Go to the notes</b> opens that lesson at the right part of Explain and highlights the word.</li><li>In <b>Study tools, Glossary</b>, tap any term for the same card.</li>${T?`<li><b>Export notes</b> (next to Export PowerPoint) makes a <b>Learner handout</b> or a <b>Teacher version</b> as PDF or Word. Both have the key terms, the notes with their diagrams and pictures, and summary questions at the end. The teacher version adds the hook, guiding questions, tasks, the chosen Explore activity and the answers. The school name and logo on the top come from <b>Settings</b> (Teacher, and Assessments: School logo).</li>`:`<li>The <b>Download these notes</b> buttons at the end of Explain now include the diagrams and pictures.</li>`}</ul>`)}
 ${S("The Explore and Explain stage (4.0)",`<ul>${T?`<li>The slim bar at the top shows the stages and the sections of this stage with their minutes: <b>Topic hook</b> (first lesson of a topic), <b>Connector</b>, <b>Hook</b>, <b>Explore</b>, <b>Explain</b> and <b>Summary</b>. <b>Lesson options ⋯</b> sets a single (40) or double (80) period and shows or hides the topic hook. Every time is editable.</li><li><b>Hook</b>: tap to reveal the picture, then ask the big question and type the class’s first ideas. They come back in the Summary. To use your own photo, put a file called <b>Hook.jpg</b> (or .png) in the lesson’s notes folder, for example <b>Notes/0610/3.2</b>; for a topic hook use <b>Notes/0610/Topic 3/Hook.jpg</b>.</li><li><b>Explore</b>: the hub chooses an activity; tap a chip to swap. <b>Start activity</b> starts the activity timer. <b>Print pack</b> makes PDF or Word packs for the class you choose (cards with set letters, role cards, task sheets and an answer key).</li><li><b>Explain</b>: each part has a guiding question and a short task whose timer starts when the part opens. The notes stay covered until <b>Show the explanation</b>. The <b>question ladder</b> on the right (a progress bar on tablets and phones) ticks off as you go.</li><li>The <b>clock</b> has two parts: the lesson (teal) counts down to the end of the period from your timetable, and the activity (amber). Drag it with ⠿, shrink it with –, or tap it for more controls.</li><li><b>End lesson and check learners</b> (Teaching Mode) shows the colour key. <b>Project</b> puts the names on the board so learners tap their name, then a colour; your list updates at the same time.</li>`:`<li>Each lesson starts with a <b>lesson connector</b> that links to the last lesson.</li><li><b>Explore</b> gives an activity you can do on your own.</li><li><b>Explain</b> is in parts. Read the guiding question, try the task, then tap <b>Show the explanation</b> and answer the quick check.</li>`}<li>The <b>✎</b> button on the left opens the annotate bar: pens, highlighter, eraser, sizes, a see-through or white layer, undo, clear and 💾 to save a picture.</li></ul>`)}
@@ -34348,11 +34557,16 @@ function applyDsp(){
 }
 applyDsp();
 window.DSP=DSP;window.applyDsp=applyDsp;window.FONTS=FONTS;window.PRESETS=PRESETS;window.hubKey=()=>subKey;window.hubSub=()=>SUB;
+const LOOKS=[["clean","Clean (default)","#FFFFFF","#1A56C4"],["ocean","Ocean","#0B4F60","#0B7285"],["forest","Forest","#FFFFFF","#2E7D4F"],["royal","Royal","#3B2370","#6A3FB5"],["slate","Slate","#1F2937","#F59E0B"]];
+function curLook(){return document.documentElement.getAttribute("data-look")||"clean"}
+function setLook(l){document.documentElement.setAttribute("data-look",l);try{localStorage.setItem("hublook",l)}catch(e){}}
+window.HUBLOOKS=LOOKS;window.setLook=setLook;
 function dspPanel(){
   let pn=$("#dsp");if(pn){pn.remove();return}
   pn=document.createElement("div");pn.id="dsp";pn.className="dsp-panel";pn.setAttribute("role","dialog");pn.setAttribute("aria-label","Display settings");
   function draw(){
     pn.innerHTML=`<button class="btn dsp-x" type="button" id="dx" aria-label="Close">Close</button><h2>Display settings</h2><p class="meta" style="margin:0">Saved on this device. Use these to make the hub readable from the back of the room.</p>
+<h3>Look</h3><div class="dsp-row">${LOOKS.map(l=>`<button class="chip lookc" type="button" data-look="${l[0]}" aria-pressed="${curLook()===l[0]}"><span class="lksw" style="background:linear-gradient(90deg,${l[2]} 0 40%,${l[3]} 40%)"></span>${l[1]}</button>`).join("")}</div>
 <h3>Text size</h3><div class="dsp-row"><button class="btn" id="dm" type="button" aria-label="Smaller text">A−</button><span class="dsp-size" aria-live="polite">${Math.round(DSP.fs*100)}%</span><button class="btn" id="dp" type="button" aria-label="Larger text">A+</button></div>
 <div class="dsp-row" style="margin-top:8px">${PRESETS.map(p=>`<button class="chip" type="button" data-fs="${p[1]}" aria-pressed="${Math.abs(DSP.fs-p[1])<.01}">${p[0]}</button>`).join("")}</div>
 <h3>Font for ${SUB.title||SUB.code||subKey}</h3><p class="meta" style="margin:0 0 6px">Each subject remembers its own font.</p><div class="dsp-row">${FONTS.map(f=>`<button class="chip" type="button" data-font="${f[0]}" aria-pressed="${(DSP.fonts[subKey]||DSP.font)===f[0]}">${f[1]}</button>`).join("")}</div><div class="dsp-row" style="margin-top:6px"><button class="btn" type="button" id="dfontall">Use this font for every subject</button></div>
@@ -34368,6 +34582,7 @@ function dspPanel(){
     $("#dm",pn).onclick=()=>set({fs:Math.max(.9,Math.round((DSP.fs-.1)*100)/100)});
     $("#dp",pn).onclick=()=>set({fs:Math.min(2.2,Math.round((DSP.fs+.1)*100)/100)});
     $$("[data-fs]",pn).forEach(b=>b.onclick=()=>set({fs:+b.dataset.fs}));
+    $$(".lookc",pn).forEach(b=>b.onclick=()=>{setLook(b.dataset.look);draw()});
     $$("[data-font]",pn).forEach(b=>b.onclick=()=>{DSP.fonts[subKey]=b.dataset.font;set({})});
     $$("[data-acc]",pn).forEach(b=>b.onclick=()=>set({accent:b.dataset.acc}));
     $("#dfontall",pn).onclick=()=>{const f=DSP.fonts[subKey]||DSP.font;DSP.fonts={};set({font:f})};
@@ -34962,6 +35177,7 @@ ${folderStatus}
 <p class="meta">Automatic back-ups need the save folder above. Browsers can end a closing page quickly, so the 5-minute back-up is the safety net.</p></section>
 
 <section class="set-card"><h2>3. Display, theme and fonts</h2>
+${window.HUBLOOKS?`<h3>Look</h3><p class="meta" style="margin:0 0 6px">Colour scheme for the side menu and pages. Saved on this device.</p><div class="row" style="gap:8px;flex-wrap:wrap">${HUBLOOKS.map(l=>`<button class="chip slook" type="button" data-look="${l[0]}" aria-pressed="${(document.documentElement.getAttribute("data-look")||"clean")===l[0]}"><span class="lksw" style="background:linear-gradient(90deg,${l[2]} 0 40%,${l[3]} 40%)"></span>${l[1]}</button>`).join("")}</div>`:""}
 ${dsp?`<h3>Text size</h3><div class="row" style="gap:8px;flex-wrap:wrap">${PRESETS.map(p=>`<button class="chip" type="button" data-fs="${p[1]}" aria-pressed="${Math.abs(dsp.fs-p[1])<.01}">${p[0]}</button>`).join("")}</div>
 <h3>Font for ${esc((window.hubSub&&hubSub().title)||"this subject")}</h3><p class="meta" style="margin:0 0 6px">Each subject remembers its own font.</p><div class="row" style="gap:8px;flex-wrap:wrap">${FONTS.map(f=>`<button class="chip" type="button" data-font="${f[0]}" aria-pressed="${((dsp.fonts&&dsp.fonts[hubKey()])||dsp.font)===f[0]}">${f[1]}</button>`).join("")}<button class="btn" type="button" id="sfontall">Use for every subject</button></div>
 <h3>Accent colour</h3><div class="row" style="gap:8px;flex-wrap:wrap">${[["","Subject default"],["#0A6C74","Teal"],["#1F5FBF","Blue"],["#2E7D32","Green"],["#7B3FA0","Purple"],["#C2570C","Orange"],["#B3261E","Red"]].map(c=>`<button class="chip" type="button" data-acc="${c[0]}" aria-pressed="${(dsp.accent||"")===c[0]}">${c[1]}</button>`).join("")}</div>
@@ -35078,6 +35294,7 @@ function wire(){
     $$("[data-fs]",OV).forEach(b=>b.onclick=()=>d({fs:+b.dataset.fs}));
     $$("[data-font]",OV).forEach(b=>b.onclick=()=>{if(!DSP.fonts)DSP.fonts={};DSP.fonts[hubKey()]=b.dataset.font;d({})});
     $$("[data-acc]",OV).forEach(b=>b.onclick=()=>d({accent:b.dataset.acc}));
+    $$(".slook",OV).forEach(b=>b.onclick=()=>{window.setLook&&setLook(b.dataset.look);$$(".slook",OV).forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
     $("#sfontall",OV).onclick=()=>{const f=(DSP.fonts&&DSP.fonts[hubKey()])||DSP.font;DSP.fonts={};d({font:f})};
     $("#sclk",OV).onchange=e=>{SET.ui.clock=e.target.checked;persist();window.HUBCLOCK&&HUBCLOCK()};
     $("#sh24",OV).onchange=e=>{SET.ui.h24=e.target.checked;persist();window.HUBCLOCK&&HUBCLOCK()};
@@ -35875,6 +36092,71 @@ function init(){
 }
 window.TOOLS={quizAns,open:openTools,stats};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,0));else setTimeout(init,0);
+})();
+
+/* ===== Side menu (like Google Classroom): the header becomes a left menu with icons; tools sit under the sections ===== */
+(function(){
+  const S='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+  const P={
+    home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+    cards:'<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',
+    papers:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/>',
+    plan:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h5M7 17h8"/>',
+    assess:'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="m8.5 13 2.5 2.5L16 11"/>',
+    overview:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/>',
+    studypack:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    library:'<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/><path d="M8 7h7"/>',
+    practicals:'<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7.5 15h9"/>',
+    sims:'<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>',
+    ibl:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/>',
+    progress:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    games:'<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="13.5" r=".8" fill="currentColor"/>',
+    jokes:'<circle cx="12" cy="12" r="9"/><path d="M8 14.5s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+    help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>',
+    pjbtn:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    dspbtn:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    theme:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    setbtn:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    toolbtn:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    tabbtn:'<path d="M4 6h16M4 12h10M4 18h16"/><path d="m18 10-2 2 2 2"/>',
+    fsbtn:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    instbtn:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+    sw:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    tmbtn:'<path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/>',
+    ttbtn:'<path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/><path d="M3 21h18"/>',
+    dot:'<circle cx="12" cy="12" r="3"/>'
+  };
+  const icon=k=>S+(P[k]||P.dot)+'</svg>';
+  function deco(el,k){
+    if(el.querySelector(":scope > .ico"))return;
+    const txt=el.textContent.replace(/^[\s⤓☰✕]+/,"").trim();
+    el.innerHTML=icon(k)+'<span class="lbl">'+txt.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</span>';
+    el.title=txt;
+  }
+  let busy=false;
+  function run(){
+    if(busy)return;busy=true;
+    try{
+      const h=document.querySelector("header.top");if(!h)return;
+      h.querySelectorAll(".nav a[data-k]").forEach(a=>deco(a,a.dataset.k));
+      h.querySelectorAll(".nav a[id]:not([data-k])").forEach(a=>deco(a,a.id));
+      h.querySelectorAll(":scope > button.theme[id]").forEach(b=>{if(b.id!=="mnbtn")deco(b,b.id)});
+      const t=document.getElementById("tabbtn");
+      if(t){const mini=document.documentElement.classList.contains("side-mini");const l=t.querySelector(".lbl");const want=mini?"Expand menu":"Collapse menu";if(l&&l.textContent!==want){l.textContent=want;t.title=want}}
+      if(!h.querySelector(".side-sep")){const n=h.querySelector(".nav");if(n){const s=document.createElement("div");s.className="side-sep";s.setAttribute("aria-hidden","true");n.after(s)}}
+    }finally{busy=false}
+  }
+  /* the collapse button keeps its old job (Hide tabs) but now folds the menu to icons */
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#tabbtn");if(!b)return;
+    setTimeout(()=>{const on=document.body.classList.contains("tabs-hidden");document.documentElement.classList.toggle("side-mini",on);run()},0)},true);
+  function start(){
+    try{if(typeof HUB!=="undefined"&&!HUB.teacher)document.documentElement.classList.add("learner")}catch(e){}
+    const h=document.querySelector("header.top");if(!h)return;
+    if(document.body.classList.contains("tabs-hidden"))document.documentElement.classList.add("side-mini");
+    run();new MutationObserver(()=>run()).observe(h,{childList:true,subtree:true,characterData:true});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(start,60));else setTimeout(start,60);
+  window.HUBSHELL={run,icon};
 })();
 
 </script>

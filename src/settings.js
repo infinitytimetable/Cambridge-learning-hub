@@ -164,6 +164,7 @@ ${folderStatus}
 <p class="meta">Automatic back-ups need the save folder above. Browsers can end a closing page quickly, so the 5-minute back-up is the safety net.</p></section>
 
 <section class="set-card"><h2>3. Display, theme and fonts</h2>
+${window.HUBLOOKS?`<h3>Look</h3><p class="meta" style="margin:0 0 6px">Colour scheme for the side menu and pages. Saved on this device.</p><div class="row" style="gap:8px;flex-wrap:wrap">${HUBLOOKS.map(l=>`<button class="chip slook" type="button" data-look="${l[0]}" aria-pressed="${(document.documentElement.getAttribute("data-look")||"clean")===l[0]}"><span class="lksw" style="background:linear-gradient(90deg,${l[2]} 0 40%,${l[3]} 40%)"></span>${l[1]}</button>`).join("")}</div>`:""}
 ${dsp?`<h3>Text size</h3><div class="row" style="gap:8px;flex-wrap:wrap">${PRESETS.map(p=>`<button class="chip" type="button" data-fs="${p[1]}" aria-pressed="${Math.abs(dsp.fs-p[1])<.01}">${p[0]}</button>`).join("")}</div>
 <h3>Font for ${esc((window.hubSub&&hubSub().title)||"this subject")}</h3><p class="meta" style="margin:0 0 6px">Each subject remembers its own font.</p><div class="row" style="gap:8px;flex-wrap:wrap">${FONTS.map(f=>`<button class="chip" type="button" data-font="${f[0]}" aria-pressed="${((dsp.fonts&&dsp.fonts[hubKey()])||dsp.font)===f[0]}">${f[1]}</button>`).join("")}<button class="btn" type="button" id="sfontall">Use for every subject</button></div>
 <h3>Accent colour</h3><div class="row" style="gap:8px;flex-wrap:wrap">${[["","Subject default"],["#0A6C74","Teal"],["#1F5FBF","Blue"],["#2E7D32","Green"],["#7B3FA0","Purple"],["#C2570C","Orange"],["#B3261E","Red"]].map(c=>`<button class="chip" type="button" data-acc="${c[0]}" aria-pressed="${(dsp.accent||"")===c[0]}">${c[1]}</button>`).join("")}</div>
@@ -280,6 +281,7 @@ function wire(){
     $$("[data-fs]",OV).forEach(b=>b.onclick=()=>d({fs:+b.dataset.fs}));
     $$("[data-font]",OV).forEach(b=>b.onclick=()=>{if(!DSP.fonts)DSP.fonts={};DSP.fonts[hubKey()]=b.dataset.font;d({})});
     $$("[data-acc]",OV).forEach(b=>b.onclick=()=>d({accent:b.dataset.acc}));
+    $$(".slook",OV).forEach(b=>b.onclick=()=>{window.setLook&&setLook(b.dataset.look);$$(".slook",OV).forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
     $("#sfontall",OV).onclick=()=>{const f=(DSP.fonts&&DSP.fonts[hubKey()])||DSP.font;DSP.fonts={};d({font:f})};
     $("#sclk",OV).onchange=e=>{SET.ui.clock=e.target.checked;persist();window.HUBCLOCK&&HUBCLOCK()};
     $("#sh24",OV).onchange=e=>{SET.ui.h24=e.target.checked;persist();window.HUBCLOCK&&HUBCLOCK()};

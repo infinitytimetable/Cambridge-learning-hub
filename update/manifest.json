@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "4.7.1",
- "date": "2026-12-14",
+ "version": "4.8",
+ "date": "2027-01-01",
  "minSetup": "4.0",
- "notes": "Curriculum overviews: the table starts on the first page, and long weeks continue onto the next page instead of leaving gaps.",
+ "notes": "New side menu on the left (like Google Classroom) that can shrink to icons, a cleaner look with 4 optional colour schemes (Settings → Look), a wider learning area, and fuller notes that fill the syllabus gaps found in the audit.",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "eb0b52ffbb63d840170dd805b17f45edfb19e476770051041d57d31fb61e2f55",
-   "size": 45668449
+   "sha256": "8090fa797b0174a392d4aeebfe9908e70f3aeb35cff7b9c6eddd0ca422daf1e9",
+   "size": 45701902
   },
   {
    "name": "picker.html",
