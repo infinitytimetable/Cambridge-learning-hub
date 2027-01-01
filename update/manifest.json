@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "5.2",
- "date": "2027-01-01",
+ "version": "5.3",
+ "date": "2027-01-02",
  "minSetup": "4.0",
- "notes": "Simulations: sharper on 4K boards, cleaner buttons and panels, shaded particles, and realistic artwork for titration, electrolysis, Group I/VII, reactivity, ion tests, salts, the heart, photosynthesis, the potometer, breathing, digestion and the eye.",
+ "notes": "All 73 simulations redrawn with real apparatus, organs, cells and molecules. Science corrected in the electrolysis, colorimetry, kidney, lake pollution and bacteria growth simulations.",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "26be8a9b03a8707b9fc5de1d7d1c5516b4434d327544b6e61e1d615f869d8781",
-   "size": 45840885
+   "sha256": "884f6a873ac6c500ed1d1ca7b7178b83a1f1c834bfa1c89ece74b67c2227aa09",
+   "size": 48397828
   },
   {
    "name": "picker.html",

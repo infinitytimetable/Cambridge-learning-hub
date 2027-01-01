@@ -24,8 +24,8 @@ function simMount(host,id){
   left.append(cv,out,note,rec);right.append(bar,ctl,chal);wrap.append(left,right);host.appendChild(wrap);
   const g=cv.getContext("2d");let RS=2;
   /* sharp on any screen (4K boards): the drawing surface follows the real pixel size */
-  const setRes=()=>{const w=cv.clientWidth||720,dpr=Wn.devicePixelRatio||1;const k=Math.max(1.5,Math.min(6,Math.round(w*dpr/720*4)/4));if(k!==RS||cv.width!==Math.round(720*k)){RS=k;cv.width=Math.round(720*k);cv.height=Math.round(400*k)}g.setTransform(RS,0,0,RS,0,0)};
-  try{if(Wn.ResizeObserver){const ro=new Wn.ResizeObserver(()=>{const k=RS;setRes()});ro.observe(cv)}}catch(e){}
+  const setRes=()=>{const w=cv.clientWidth||720,dpr=Wn.devicePixelRatio||1;const k=Math.max(1.5,Math.min(Wn.__SIMCAP||6,Math.round(w*dpr/720*4)/4));if(k!==RS||cv.width!==Math.round(720*k)){RS=k;cv.width=Math.round(720*k);cv.height=Math.round(400*k)}g.setTransform(RS,0,0,RS,0,0)};
+  let looping=false;try{if(Wn.ResizeObserver){const ro=new Wn.ResizeObserver(()=>{if(!alive){ro.disconnect();return}const k=RS,w0=cv.width;setRes();if(!looping&&(k!==RS||w0!==cv.width)&&S._re)S._re()});ro.observe(cv)}}catch(e){}
   let alive=true,raf=0,gen=0,speed=1,paused=false;
   const tb=(label,fn,pri)=>{const b=el("button",BTN+(pri?"background:"+AC+";color:#fff":"background:#fff;color:"+AC+""),label);b.type="button";b.onclick=fn;bar.appendChild(b);return b};
   const S={cv,g,W:720,H:400,D,
@@ -75,13 +75,13 @@ function simMount(host,id){
       (series||[]).forEach(s=>{g.beginPath();g.setLineDash(s.dash||[]);let first=true;const pts=s.pts||Array.from({length:121},(_,i)=>{const x=o.xmin+(o.xmax-o.xmin)*i/120;return[x,s.f(x)]});
         pts.forEach(p=>{if(p[1]==null||isNaN(p[1])){first=true;return}const px=X(p[0]),py=Y(p[1]);if(first){g.moveTo(px,py);first=false}else g.lineTo(px,py)});g.strokeStyle=s.c||"#0a6c74";g.lineWidth=s.w||2.5;g.stroke();g.setLineDash([])});
       (marks||[]).forEach(m=>S.circ(X(m.x),Y(m.y),m.r||6,m.c||"#d9482b","#fff",2));g.restore();return{X,Y}},
-    loop(fn){const my=gen;let last=0;const step=t=>{if(!alive||my!==gen||!cv.isConnected)return;const dt=paused?0:Math.min(.05,last?(t-last)/1000:.016)*speed;last=t;try{fn(dt,t/1000)}catch(e){console.error(e);return}raf=Wn.requestAnimationFrame(step)};raf=Wn.requestAnimationFrame(step)},
+    loop(fn){looping=true;const my=gen;let last=0,gap=0,gn=-20;const step=t=>{if(!alive||my!==gen||!cv.isConnected)return;if(last&&!paused){gap+=Math.min(400,t-last);if(++gn>=40){if(gap/gn>58&&RS>2){Wn.__SIMCAP=Math.max(2,Math.round(RS*.72*4)/4);setRes()}gap=0;gn=0}}const dt=paused?0:Math.min(.05,last?(t-last)/1000:.016)*speed;last=t;try{fn(dt,t/1000)}catch(e){console.error(e);return}raf=Wn.requestAnimationFrame(step)};raf=Wn.requestAnimationFrame(step)},
     pointer(fn){S._ptr=fn},
     rnd:(a,b)=>a+Math.random()*(b-a)};
   if(typeof SIMART==="function")SIMART(S,g);
   const ph=e=>{if(!S._ptr)return;const r=cv.getBoundingClientRect();S._ptr((e.clientX-r.left)*720/r.width,(e.clientY-r.top)*400/r.height,e.type)};
   cv.addEventListener("pointerdown",ph);cv.addEventListener("pointermove",ph);cv.addEventListener("pointerup",ph);
-  const start=()=>{gen++;ctl.innerHTML="";rec.innerHTML="";chal.innerHTML="";out.innerHTML="";note.innerHTML="";S._ptr=null;paused=false;pb.textContent="⏸ Pause";setRes();
+  const start=()=>{gen++;looping=false;S._re=null;ctl.innerHTML="";rec.innerHTML="";chal.innerHTML="";out.innerHTML="";note.innerHTML="";S._ptr=null;paused=false;pb.textContent="⏸ Pause";setRes();
     try{def.run(S)}catch(e){console.error(e);out.textContent="This simulation could not start."}};
   const pb=tb("⏸ Pause",()=>{paused=!paused;pb.textContent=paused?"▶ Play":"⏸ Pause"},1);
   tb("↺ Reset",start);
@@ -95,7 +95,8 @@ function SIMUI(app,env,openId){
   const sub=env.subKey,list=Object.values(SIMS).filter(s=>s.for[sub]);
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
   app.innerHTML=`<section class="hero"><div class="eyebrow">Teacher hub</div><h1>Simulations</h1><p>Interactive models for the ideas learners cannot see. Open one here or from the Explore and Explain stage of its lesson, then show it on the projector.</p></section>
-<div id="simstage"></div><div class="grid" id="simgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px">${list.map(s=>`<article class="card" style="padding:14px"><h3 style="margin:0 0 6px">${esc(s.t)}</h3><p class="meta" style="margin:0 0 6px">Lesson ${s.for[sub].join(", ")}</p><p style="margin:0 0 10px">${esc(s.d)}</p><button class="btn pri sm" type="button" data-sim="${s.id}">Open</button> <button class="btn sm" type="button" data-simp="${s.id}">Project</button></article>`).join("")||"<p>No simulations for this subject yet.</p>"}</div>`;
+<div id="simstage"></div><div class="grid" id="simgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px">${list.map(s=>`<article class="card" style="padding:14px"><h3 style="margin:0 0 6px">${esc(s.t)}</h3><p class="meta" style="margin:0 0 6px">Lesson ${s.for[sub].join(", ")}</p><p style="margin:0 0 10px">${esc(s.d)}</p><button class="btn pri sm" type="button" data-sim="${s.id}">Open</button> <button class="btn sm" type="button" data-simp="${s.id}">Project</button></article>`).join("")||"<p>No simulations for this subject yet.</p>"}</div>
+<p class="meta" style="margin:18px 0 0;font-size:12px">Some pictures in the simulations come from open collections, with thanks: Servier Medical Art by Servier (CC BY 3.0), DBCLS TogoTV (CC BY 4.0), Bioicons (CC0) and Google Noto Emoji (Apache 2.0). Some were cropped or resized.</p>`;
   let stop=null;
   const open=id=>{if(stop)stop();const st=app.querySelector("#simstage");st.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin:14px 0 8px"><h2 style="margin:0">${esc(SIMS[id].t)}</h2><span><button class="btn sm" type="button" id="simpj">Project</button> <button class="btn sm" type="button" id="simx">Close</button></span></div><div id="simhost"></div>`;
     stop=simMount(st.querySelector("#simhost"),id);st.querySelector("#simx").onclick=()=>{if(stop)stop();st.innerHTML=""};st.querySelector("#simpj").onclick=()=>simProject(id);st.scrollIntoView({behavior:"smooth",block:"start"})};
