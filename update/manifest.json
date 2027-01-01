@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "4.9",
+ "version": "5.0",
  "date": "2027-01-01",
  "minSetup": "4.0",
- "notes": "Polish: grouped side menu, one built-in font for every look (works offline), Extended colours that match each look, cleaner dark mode, lesson tabs and timer on one row, smaller slide headings, back-up reminder moved into the menu, Draw on screen in the menu.",
+ "notes": "Present mode for smart boards: one screen at a time with big Back / Next buttons and a Jump pop-up; Explore & Explain runs as Recall, Wonder, Explore, Learn (one question per screen) and Sum up. The version number now shows at the bottom of the menu.",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "ae5896aef494dffd86056e9d9add307ed31f016d602a2753a659d6f0aa52aa85",
-   "size": 45800030
+   "sha256": "0b0c441f3152771d8c37e15462e657ddbfffc71bb87b27100d9fc66172deaa99",
+   "size": 45814462
   },
   {
    "name": "picker.html",

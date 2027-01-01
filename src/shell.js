@@ -82,6 +82,7 @@
     if(!h.querySelector(".side-tools")){const t=document.createElement("div");t.className="side-h side-tools";t.textContent="Tools";h.appendChild(t)}
     if(!document.getElementById("sbdraw")){const d=document.createElement("button");d.type="button";d.id="sbdraw";d.className="sb-item";d.innerHTML=icon("draw")+'<span class="lbl">Draw on screen</span>';d.title="Draw on screen";
       d.onclick=()=>{const o=document.getElementById("x4a-open");if(o)o.click();setTimeout(()=>d.setAttribute("aria-pressed",String(!!document.querySelector(".x4ann.on"))),50)};h.appendChild(d)}
+    if(!h.querySelector(".side-ver")&&window.HUB_VERSION){const v=document.createElement("div");v.className="side-ver";v.textContent="Version "+window.HUB_VERSION;h.appendChild(v)}
     if(!document.getElementById("sbbackup")){const b=document.createElement("button");b.type="button";b.id="sbbackup";b.className="sb-item";b.hidden=true;b.innerHTML=icon("backup")+'<span class="lbl">Back up now</span><span class="dot"></span>';h.appendChild(b)}
   }
   /* back-up reminder: a red item in the menu instead of a bar over the lesson (phones keep the bar) */
