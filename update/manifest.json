@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "5.5",
+ "version": "5.6",
  "date": "2027-01-02",
  "minSetup": "4.0",
- "notes": "15 new simulations (89 in total) and raised 3D controls with plus and minus keys; easier to read on smart boards",
+ "notes": "Choose from four styles for the simulation buttons and sliders",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "078dd6ad6a6c02fbbe80d9bd6062df1a0c98ce78d840375988e19680f6b9b532",
-   "size": 49268143
+   "sha256": "a6396dd3161b4a09b16200bf2138cd2d7a3c9b08eeaff9687055d8b36c4bb817",
+   "size": 49277167
   },
   {
    "name": "picker.html",

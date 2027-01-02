@@ -909,6 +909,7 @@ function dspPanel(){
   function draw(){
     pn.innerHTML=`<button class="btn dsp-x" type="button" id="dx" aria-label="Close">Close</button><h2>Display settings</h2><p class="meta" style="margin:0">Saved on this device. Use these to make the hub readable from the back of the room.</p>
 <h3>Look</h3><div class="dsp-row">${LOOKS.map(l=>`<button class="chip lookc" type="button" data-look="${l[0]}" aria-pressed="${curLook()===l[0]}"><span class="lksw" style="background:linear-gradient(90deg,${l[2]} 0 40%,${l[3]} 40%)"></span>${l[1]}</button>`).join("")}</div>
+${typeof SIMSTYLES!=="undefined"?`<h3>Simulation buttons and sliders</h3><div class="dsp-row">${SIMSTYLES.map((l,i)=>`<button class="chip simsty" type="button" data-simsty="${l[0]}" aria-pressed="${simStyle()===l[0]}">${i+1}. ${l[1]}</button>`).join("")}</div>`:""}
 <h3>Text size</h3><div class="dsp-row"><button class="btn" id="dm" type="button" aria-label="Smaller text">A−</button><span class="dsp-size" aria-live="polite">${Math.round(DSP.fs*100)}%</span><button class="btn" id="dp" type="button" aria-label="Larger text">A+</button></div>
 <div class="dsp-row" style="margin-top:8px">${PRESETS.map(p=>`<button class="chip" type="button" data-fs="${p[1]}" aria-pressed="${Math.abs(DSP.fs-p[1])<.01}">${p[0]}</button>`).join("")}</div>
 <h3>Font for ${SUB.title||SUB.code||subKey}</h3><p class="meta" style="margin:0 0 6px">Each subject remembers its own font.</p><div class="dsp-row">${FONTS.map(f=>`<button class="chip" type="button" data-font="${f[0]}" aria-pressed="${(DSP.fonts[subKey]||DSP.font)===f[0]}">${f[1]}</button>`).join("")}</div><div class="dsp-row" style="margin-top:6px"><button class="btn" type="button" id="dfontall">Use this font for every subject</button></div>
@@ -924,6 +925,7 @@ function dspPanel(){
     $("#dm",pn).onclick=()=>set({fs:Math.max(.9,Math.round((DSP.fs-.1)*100)/100)});
     $("#dp",pn).onclick=()=>set({fs:Math.min(2.2,Math.round((DSP.fs+.1)*100)/100)});
     $$("[data-fs]",pn).forEach(b=>b.onclick=()=>set({fs:+b.dataset.fs}));
+    $$(".simsty",pn).forEach(b=>b.onclick=()=>{setSimStyle(b.dataset.simsty);draw()});
     $$(".lookc",pn).forEach(b=>b.onclick=()=>{setLook(b.dataset.look);draw()});
     $$("[data-font]",pn).forEach(b=>b.onclick=()=>{DSP.fonts[subKey]=b.dataset.font;set({})});
     $$("[data-acc]",pn).forEach(b=>b.onclick=()=>set({accent:b.dataset.acc}));
@@ -936,7 +938,7 @@ function dspPanel(){
   draw();document.body.appendChild(pn);
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const p=$("#dsp");if(p)p.remove();const q=$("#pjp");if(q)q.remove()}});
-document.addEventListener("click",e=>{const p=$("#dsp");if(p&&!p.contains(e.target)&&!e.target.closest("#dspbtn"))p.remove()});
+document.addEventListener("click",e=>{const p=$("#dsp");if(p&&e.target.isConnected&&!p.contains(e.target)&&!e.target.closest("#dspbtn"))p.remove()});
 $("#dspbtn").addEventListener("click",dspPanel);
 /* projector: Next / Previous step through every "Project" button of the page being taught */
 let LASTPJ=null;
