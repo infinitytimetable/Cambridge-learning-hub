@@ -38,7 +38,7 @@
 
   let P=null;  /* {steps, idx, node, ph, startStage} */
   /* the screen's content stays where it is in the page (so all its buttons keep working); a wrapper pins it full screen */
-  function restore(){if(!P||!P.node)return;unpage();P.node.querySelectorAll(".pres-simhide").forEach(e=>e.classList.remove("pres-simhide"));const w=P.ph;if(w&&w.parentNode){w.parentNode.insertBefore(P.node,w);w.remove()}P.node.classList.remove("pres-node");P.node.style.zoom="";P.node.style.width="";P.node=null;P.ph=null}
+  function restore(){if(!P||!P.node)return;unpage();{const r=P.node.querySelector(".s3right"),o=P.node.querySelector(".s3right .s3out");if(r){r.style.zoom="";r.style.flex="1 1 250px";r.style.minWidth="240px"}if(o){const c=P.node.querySelector(".s3s");if(c)c.after(o)}}P.node.querySelectorAll(".pres-simhide").forEach(e=>e.classList.remove("pres-simhide"));const w=P.ph;if(w&&w.parentNode){w.parentNode.insertBefore(P.node,w);w.remove()}P.node.classList.remove("pres-node");P.node.style.zoom="";P.node.style.width="";P.node=null;P.ph=null}
   async function go(i,page){
     if(!P)return;i=Math.max(0,Math.min(P.steps.length-1,i));const st=P.steps[i];P.page=page||0;P.pages=null;
     unpage();restore();await showStage(st.t);
@@ -88,9 +88,16 @@
     if(!P||!P.node||!P.ph)return;simFocus();const body=P.ph,slot=P.node;
     const W=body.clientWidth-8,H=body.clientHeight-8;
     const h=z=>{slot.style.zoom=z;slot.style.width=(W/z)+"px";return slot.scrollHeight*z};
-    if(h(.8)>=H){h(.8);return}
+    if(h(.8)>=H){h(.8);side();return}
     let lo=.8,hi=2.2;for(let i=0;i<7;i++){const m=(lo+hi)/2;if(h(m)<=H)lo=m;else hi=m}
-    h(lo);
+    h(lo);side();
+  }
+  /* an open simulation: enlarge its control panel to use the free space beside the picture */
+  function side(){
+    const r=P.node.querySelector(".s3right");if(!r)return;/* the explanation sits beside the picture, where it can be read from the back of the room */const ot=P.node.querySelector(".s3out");if(ot&&ot.parentNode!==r){const w0=r.parentNode,b0=w0.scrollHeight,sb=ot.nextSibling,pa=ot.parentNode;r.insertBefore(ot,r.lastElementChild);if(w0.scrollHeight>b0+2){pa.insertBefore(ot,sb);return}let lo=.8,hi=2.2;const H=P.ph.clientHeight-8,W=P.ph.clientWidth-8,h=z=>{P.node.style.zoom=z;P.node.style.width=(W/z)+"px";return P.node.scrollHeight*z};if(h(.8)<H){for(let i=0;i<7;i++){const m=(lo+hi)/2;if(h(m)<=H)lo=m;else hi=m}h(lo)}}const w=r.parentNode;r.style.zoom="";r.style.flex="1 1 250px";r.style.minWidth="240px";
+    const h0=w.scrollHeight,rw=r.offsetWidth-2;
+    for(let z=1.35;z>1.04;z-=.05){r.style.zoom=z;r.style.minWidth="0";r.style.flex="0 0 "+rw/z+"px";if(w.scrollHeight<=h0+1)return}
+    r.style.zoom="";r.style.flex="1 1 250px";r.style.minWidth="240px";
   }
   let rz=0;addEventListener("resize",()=>{if(!P)return;clearTimeout(rz);rz=setTimeout(fit,150)});
   function draw(){

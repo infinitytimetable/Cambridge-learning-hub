@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "5.4",
+ "version": "5.5",
  "date": "2027-01-02",
  "minSetup": "4.0",
- "notes": "Simulations checked against the syllabus; new gas tests and bonding examples; corrections to insulin injection, sweating, nitrogen cycle and fermenter",
+ "notes": "15 new simulations (89 in total) and raised 3D controls with plus and minus keys; easier to read on smart boards",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "baaa6636a57d965d628330ccc8e4fa7fb0d4510c288b2a54ef143a2286bf6794",
-   "size": 48412769
+   "sha256": "078dd6ad6a6c02fbbe80d9bd6062df1a0c98ce78d840375988e19680f6b9b532",
+   "size": 49268143
   },
   {
    "name": "picker.html",

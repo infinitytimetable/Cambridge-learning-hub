@@ -2,7 +2,7 @@
 <title>LOTS Cambridge Learning Hub | A Level</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>
-window.HUB_VERSION="5.4";
+window.HUB_VERSION="5.5";
 /* Smart boards (Android, large touch screens): lay the page out at a sensible width and let Chromium draw it at the screen's full resolution (crisp on 4K).
    Choice kept in localStorage "lots-vw": "auto" (default), "device", or a width in pixels. */
 (function(){
@@ -13492,8 +13492,9 @@ const a=document.getElementById("app"),T=HUB.teacher;
 const S=(h,b)=>`<section class="card" style="margin:14px 0;padding:18px 22px"><h2 style="margin:0 0 8px">${h}</h2>${b}</section>`;
 a.innerHTML=`<div class="crumb"><a href="#">Home</a> / Help</div><h1 class="ltitle">Help</h1><p class="lsum">A quick guide to using the LOTS Cambridge Learning Hub in class.</p>
 ${S("Teaching a lesson",`<ol><li>Open <b>Topics</b>, choose a subject, then a topic and a lesson.</li><li>Each lesson follows five stages: <b>Engage, Explore &amp; Explain, Practise, Play, Reflect</b>. Use the stage buttons at the top to move between them.</li><li><b>Explain</b> holds the notes and diagrams, shown in parts so they are readable on the smart board. Use <b>Project</b> on a slide to show it full screen.</li><li>Use <b>Projector</b> and <b>Display</b> in the top bar to enlarge text and change the look for the classroom.</li><li>Use the two-part <b>clock</b> to time the lesson and each activity.</li></ol>`)}
+${S("15 new simulations and 3D controls (5.5)",`<p><b>Chemistry:</b> separation techniques, measuring rate, exothermic and endothermic reactions, electroplating, air pollution and the greenhouse effect, ethanol and esters. <b>Biology:</b> food tests, inside cells, leaf structure and gas exchange, blood vessels, responses to light and gravity, pollination and germination, antibiotics, stomata, immobilised enzymes.</p><p>The controls of every simulation now look raised and press in. Use the round <b>−</b> and <b>+</b> keys beside each slider to change a value one step at a time, or hold them down to change it quickly.</p>`)}
 ${S("Simulations checked against the syllabus (5.4)",`<p>Every simulation was compared with the syllabus objectives of its lessons, and its controls were tested to see that the result moves the right way. <b>New:</b> Identify the gas (tests for gases), covalent bonding in H₂, Cl₂, NH₃, CH₄, O₂ and N₂, rate with gas pressure and surface area, gas volume against pressure and temperature, electrolysis of a dilute halide, PET, sulfite and barium tests, colour blindness, and deletion and insertion mutations. <b>Corrected:</b> insulin injection in Type 1 diabetes, sweating during exercise, nitrate loss in waterlogged soil, and the temperature control of the fermenter.</p>`)}
-${S("New simulation artwork (5.3)",`<p>All the simulations have been redrawn with real apparatus, organs, cells and molecules, and their science has been checked again. Pictures come from open collections: Servier Medical Art by Servier (CC BY 3.0), DBCLS TogoTV (CC BY 4.0), Bioicons (CC0) and Google Noto Emoji (Apache 2.0); some were cropped or resized.</p>`)}
+${S("New simulation artwork (5.3)",`<p>All the simulations have been redrawn with real apparatus, organs, cells and molecules, and their science has been checked again. Pictures come from open collections: Servier Medical Art by Servier (CC BY 3.0), DBCLS TogoTV (CC BY 4.0), Bioicons (CC0) Google Noto Emoji (Apache 2.0) and Microsoft Fluent Emoji (MIT); some were cropped or resized.</p>`)}
 ${S("Present mode for smart boards (5.0)",`<p>On a smart board the small Project buttons are replaced by one <b>▶ Present</b> button beside the lesson tabs. It shows the lesson <b>one screen at a time</b>: big <b>◀ Back</b> and <b>Next ▶</b> buttons at the bottom, the five stages across the top, and the timer in the corner. <b>☰ Jump</b> opens a pop-up with a button for every screen of the lesson. Explore &amp; Explain runs as five simple steps: <b>Recall → Wonder → Explore → Learn</b> (one guiding question per screen, Q1, Q2 …) <b>→ Sum up</b>. Next carries straight on into Practise, Play and Reflect. Long lists such as Quick questions are shown a page at a time (Next page ▶). An opened simulation fills the screen. Buttons that open another page, such as the topic's exam questions, open it in class view (one question at a time) with a <b>◀ Back to the lesson</b> button that returns you to the same screen. The arrow keys and a presentation clicker also work, and Esc closes it. To use it on a laptop too, or to turn it off, go to <b>Settings → Display → Present mode</b>.</p>`)}
 ${S("Side menu and looks (4.8)",`<p>All sections and buttons now sit in a <b>menu on the left</b>, like Google Classroom. Tap the <b>☰</b> button at the top of the menu to hide it completely, and the ☰ button in the top-left corner to bring it back. Tap <b>Collapse menu</b> at the bottom of the menu to shrink it to icons and give the lesson the whole screen; tap it again to expand. Choose a colour scheme in <b>Settings → Display, theme and fonts → Look</b>: Clean (the default), Ocean, Forest, Royal or Slate. The choice is saved on this device. Dark mode still works with every look. On phones the compact top bar with the ☰ Menu button stays.</p><p><b>4.9:</b> the menu is grouped into Teaching, Resources and More (tap More to show Games, Jokes and Help). <b>Draw on screen</b> in the Tools part of the menu opens the pens. When a back-up is due, a red <b>Back up now</b> line appears in the menu instead of a bar over the lesson. The hub's font is built in, so it looks the same on boards without Wi-Fi.</p>`)}
 ${S("Revision questions (4.3)",`<p>Open <b>Study tools → Revision questions</b>. Tick whole topics or open a topic to tick single lessons, choose how many multiple-choice and exam-style questions you want, give the paper a title and time, then download it as PDF or Word. Questions come first; the answers and mark scheme are at the end. Tick "A new random set each time" to get a different paper on every download. The school name and logo at the top can be changed right there.</p>`)}
@@ -17307,7 +17308,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   let P=null;  /* {steps, idx, node, ph, startStage} */
   /* the screen's content stays where it is in the page (so all its buttons keep working); a wrapper pins it full screen */
-  function restore(){if(!P||!P.node)return;unpage();P.node.querySelectorAll(".pres-simhide").forEach(e=>e.classList.remove("pres-simhide"));const w=P.ph;if(w&&w.parentNode){w.parentNode.insertBefore(P.node,w);w.remove()}P.node.classList.remove("pres-node");P.node.style.zoom="";P.node.style.width="";P.node=null;P.ph=null}
+  function restore(){if(!P||!P.node)return;unpage();{const r=P.node.querySelector(".s3right"),o=P.node.querySelector(".s3right .s3out");if(r){r.style.zoom="";r.style.flex="1 1 250px";r.style.minWidth="240px"}if(o){const c=P.node.querySelector(".s3s");if(c)c.after(o)}}P.node.querySelectorAll(".pres-simhide").forEach(e=>e.classList.remove("pres-simhide"));const w=P.ph;if(w&&w.parentNode){w.parentNode.insertBefore(P.node,w);w.remove()}P.node.classList.remove("pres-node");P.node.style.zoom="";P.node.style.width="";P.node=null;P.ph=null}
   async function go(i,page){
     if(!P)return;i=Math.max(0,Math.min(P.steps.length-1,i));const st=P.steps[i];P.page=page||0;P.pages=null;
     unpage();restore();await showStage(st.t);
@@ -17357,9 +17358,16 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if(!P||!P.node||!P.ph)return;simFocus();const body=P.ph,slot=P.node;
     const W=body.clientWidth-8,H=body.clientHeight-8;
     const h=z=>{slot.style.zoom=z;slot.style.width=(W/z)+"px";return slot.scrollHeight*z};
-    if(h(.8)>=H){h(.8);return}
+    if(h(.8)>=H){h(.8);side();return}
     let lo=.8,hi=2.2;for(let i=0;i<7;i++){const m=(lo+hi)/2;if(h(m)<=H)lo=m;else hi=m}
-    h(lo);
+    h(lo);side();
+  }
+  /* an open simulation: enlarge its control panel to use the free space beside the picture */
+  function side(){
+    const r=P.node.querySelector(".s3right");if(!r)return;/* the explanation sits beside the picture, where it can be read from the back of the room */const ot=P.node.querySelector(".s3out");if(ot&&ot.parentNode!==r){const w0=r.parentNode,b0=w0.scrollHeight,sb=ot.nextSibling,pa=ot.parentNode;r.insertBefore(ot,r.lastElementChild);if(w0.scrollHeight>b0+2){pa.insertBefore(ot,sb);return}let lo=.8,hi=2.2;const H=P.ph.clientHeight-8,W=P.ph.clientWidth-8,h=z=>{P.node.style.zoom=z;P.node.style.width=(W/z)+"px";return P.node.scrollHeight*z};if(h(.8)<H){for(let i=0;i<7;i++){const m=(lo+hi)/2;if(h(m)<=H)lo=m;else hi=m}h(lo)}}const w=r.parentNode;r.style.zoom="";r.style.flex="1 1 250px";r.style.minWidth="240px";
+    const h0=w.scrollHeight,rw=r.offsetWidth-2;
+    for(let z=1.35;z>1.04;z-=.05){r.style.zoom=z;r.style.minWidth="0";r.style.flex="0 0 "+rw/z+"px";if(w.scrollHeight<=h0+1)return}
+    r.style.zoom="";r.style.flex="1 1 250px";r.style.minWidth="240px";
   }
   let rz=0;addEventListener("resize",()=>{if(!P)return;clearTimeout(rz);rz=setTimeout(fit,150)});
   function draw(){
