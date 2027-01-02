@@ -1,15 +1,15 @@
 {
  "app": "LOTS Cambridge Learning Hub (Master, Windows)",
- "version": "5.3",
+ "version": "5.4",
  "date": "2027-01-02",
  "minSetup": "4.0",
- "notes": "All 73 simulations redrawn with real apparatus, organs, cells and molecules. Science corrected in the electrolysis, colorimetry, kidney, lake pollution and bacteria growth simulations.",
+ "notes": "Simulations checked against the syllabus; new gas tests and bonding examples; corrections to insulin injection, sweating, nitrogen cycle and fermenter",
  "files": [
   {
    "name": "hub.html",
    "path": "dist/hub.html",
-   "sha256": "884f6a873ac6c500ed1d1ca7b7178b83a1f1c834bfa1c89ece74b67c2227aa09",
-   "size": 48397828
+   "sha256": "baaa6636a57d965d628330ccc8e4fa7fb0d4510c288b2a54ef143a2286bf6794",
+   "size": 48412769
   },
   {
    "name": "picker.html",
